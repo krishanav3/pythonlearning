@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyMentor A-Z: Mastery Edition — AI Python Tutor &amp; 3.15 Docs</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#090d16',
+              900: '#0f172a',
+              850: '#131c31',
+              800: '#1e293b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    .code-textarea {
+      tab-size: 4;
+      -moz-tab-size: 4;
+      caret-color: #22d3ee;
+    }
+    .code-textarea:focus { outline: none; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #818cf8 0%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gradient-btn {
+      background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+    }
+    .gradient-btn:hover {
+      background: linear-gradient(135deg, #4f46e5 0%, #0891b2 100%);
+    }
+  </style>
+</head>
+<body class="bg-navy-950 text-slate-200 font-sans antialiased selection:bg-indigo-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- ==================== 1. TOP HEADER BAR ==================== -->
+  <header class="sticky top-0 z-40 h-16 bg-navy-900/95 backdrop-blur-md border-b border-navy-800 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4">
+    <!-- Left: Mobile Toggle + Brand + Mastery Rank -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="mobileMenuBtn" aria-label="Toggle Curriculum" class="lg:hidden p-2 rounded-xl bg-navy-850 border border-navy-800 text-slate-300 hover:text-white hover:border-indigo-500/50 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+        <span class="font-mono font-bold text-white text-sm">Py</span>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">
+            PyMentor <span class="gradient-text">A-Z</span>
+          </h1>
+          <span id="rankBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+            Novice
+          </span>
+        </div>
+        <p class="text-[10px] text-slate-400 hidden sm:block leading-none mt-0.5">Mastery Edition • 104 Challenges • Python 3.15</p>
+      </div>
+    </div>
+
+    <!-- Center: Overall Mastery Progress (out of 104) + Streak -->
+    <div class="hidden md:flex items-center gap-4 flex-1 max-w-md mx-2">
+      <div class="flex-1">
+        <div class="flex justify-between text-[11px] mb-1">
+          <span class="text-slate-400 font-medium">Mastery Progress</span>
+          <span id="progressText" class="font-mono font-semibold text-cyan-400">0/104 (0%)</span>
+        </div>
+        <div class="w-full h-2 bg-navy-950 rounded-full overflow-hidden border border-navy-800">
+          <div id="progressBar" class="h-full gradient-btn rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/25 shrink-0" title="Current Mastery Streak">
+        <span class="text-amber-400 text-xs">🔥</span>
+        <span id="streakCount" class="font-mono font-bold text-xs text-amber-300">0</span>
+      </div>
+    </div>
+
+    <!-- Right: Settings & GitHub Deploy Guide -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="openDeployBtn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-navy-850 hover:bg-navy-800 border border-navy-800 hover:border-cyan-500/40 text-xs font-medium text-slate-200 transition">
+        <svg class="w-4 h-4 text-cyan-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        <span class="hidden sm:inline">GitHub Deploy</span>
+      </button>
+
+      <button id="openSettingsBtn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-navy-850 hover:bg-navy-800 border border-navy-800 hover:border-indigo-500/40 text-xs font-medium text-slate-200 transition">
+        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="hidden sm:inline">AI Teacher Settings</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 2. MAIN SPLIT WORKSPACE ==================== -->
+  <div class="flex min-h-[calc(100vh-4rem)] relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR: A-Z CURRICULUM NAVIGATOR (26 MODULES x 4 DOTS) -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-72 bg-navy-900 border-r border-navy-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <div class="p-3.5 border-b border-navy-800 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">A–Z Mastery Path</h2>
+            <p class="text-[11px] text-slate-500">4 dots = Drill • Debug • Prod • Boss</p>
+          </div>
+          <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Mobile Progress -->
+        <div class="md:hidden">
+          <div class="flex justify-between text-[11px] mb-1">
+            <span id="mobileRank" class="text-indigo-300 font-semibold">Novice</span>
+            <span id="mobileProgressText" class="font-mono text-cyan-400">0/104 (0%)</span>
+          </div>
+          <div class="w-full h-1.5 bg-navy-950 rounded-full overflow-hidden">
+            <div id="mobileProgressBar" class="h-full gradient-btn rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Curriculum Search -->
+        <div class="relative">
+          <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="sidebarSearch" type="text" placeholder="Filter A–Z topics..." class="w-full bg-navy-950 border border-navy-800 focus:border-indigo-500 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none transition" />
+        </div>
+      </div>
+
+      <!-- 26 Modules List -->
+      <nav id="curriculumList" class="flex-1 overflow-y-auto p-2 space-y-1"></nav>
+    </aside>
+
+    <!-- RIGHT MAIN AREA: TOP TEACHER + EDITOR, BOTTOM DOCS + MISTAKE LOG -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 max-w-5xl mx-auto w-full space-y-5">
+
+      <!-- ==================== TOP SECTION: STAGE PILLS + QUESTION CARD ==================== -->
+      <section class="bg-navy-900 border border-navy-800 rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/25 space-y-4">
+        <!-- Module Header + 4 Stage Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="activeLetterBadge" class="w-9 h-9 rounded-xl gradient-btn text-white font-mono font-bold text-base flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">A</span>
+            <div class="min-w-0">
+              <h2 id="activeModuleTitle" class="font-bold text-base sm:text-lg text-white truncate">Assignment, Variables, Memory &amp; F-Strings</h2>
+              <p id="activeModuleSub" class="text-xs text-slate-400">Complete all 4 stages to master this letter</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="difficultyBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Stage 1 • Core Drill
+            </span>
+            <span id="attemptBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-navy-850 text-slate-400 border border-navy-800">
+              Attempts: 0
+            </span>
+          </div>
+        </div>
+
+        <!-- 4 Stage Selector Pills -->
+        <div id="stagePills" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+        <!-- Teacher Question Card -->
+        <div class="bg-navy-850 border border-indigo-500/25 rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              <span id="challengeTitle" class="text-xs sm:text-sm font-bold text-indigo-300 uppercase tracking-wider">Challenge Title</span>
+            </div>
+            <button id="progressiveHintBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[11px] font-semibold text-amber-300 transition shrink-0">
+              Hint (0/3)
+            </button>
+          </div>
+
+          <p id="challengePrompt" class="text-sm sm:text-base text-slate-100 leading-relaxed whitespace-pre-line"></p>
+
+          <!-- Exact I/O & Edge Cases Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div class="bg-navy-950/80 border border-navy-800 rounded-xl p-3">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 mb-1">Exact Requirements / I/O</div>
+              <div id="challengeIO" class="text-xs font-mono text-slate-300 leading-relaxed whitespace-pre-line"></div>
+            </div>
+            <div class="bg-navy-950/80 border border-navy-800 rounded-xl p-3">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">Edge Cases to Handle</div>
+              <div id="challengeEdge" class="text-xs text-slate-300 leading-relaxed whitespace-pre-line"></div>
+            </div>
+          </div>
+
+          <!-- Progressive Hint Box -->
+          <div id="hintDisplayBox" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-200 leading-relaxed"></div>
+        </div>
+      </section>
+
+      <!-- ==================== CODE EDITOR BOX (DIRECTLY BELOW QUESTION) ==================== -->
+      <section class="bg-navy-900 border border-navy-800 rounded-2xl overflow-hidden shadow-xl shadow-black/30">
+        <div class="px-4 py-2.5 bg-navy-850 border-b border-navy-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+            <span id="editorFileName" class="text-xs font-mono text-slate-400 ml-2">mastery_a_s1.py</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+            <span class="hidden sm:inline">Tab = 4 spaces • Shift+Tab = Unindent • Ctrl+Enter = Submit</span>
+            <button id="resetCodeBtn" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 border border-navy-800 text-slate-300 hover:text-white transition">Reset Code</button>
+            <button id="clearCodeBtn" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 border border-navy-800 text-slate-400 hover:text-rose-300 transition">Clear</button>
+          </div>
+        </div>
+
+        <!-- Synchronized Line Numbers + Monospace Textarea -->
+        <div class="flex bg-navy-950/95 min-h-[220px] sm:min-h-[260px]">
+          <div id="lineNumbers" class="select-none py-4 px-3 text-right font-mono text-xs sm:text-sm leading-6 text-slate-600 bg-navy-950 border-r border-navy-800/80 min-w-[2.75rem]">1</div>
+          <textarea
+            id="codeEditor"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="# Write your Python 3.15 solution here..."
+            class="code-textarea flex-1 w-full bg-transparent text-slate-100 font-mono text-xs sm:text-sm leading-6 p-4 resize-y min-h-[220px] sm:min-h-[260px]"
+          ></textarea>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="px-4 py-3 bg-navy-850 border-t border-navy-800 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="submitAnswerBtn" class="gradient-btn text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/25 inline-flex items-center gap-2 transition active:scale-[0.98] disabled:opacity-60">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span id="submitBtnLabel">Submit Answer to Teacher</span>
+            </button>
+
+            <button id="quickCheckBtn" class="px-3.5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 border border-navy-800 text-xs sm:text-sm font-medium text-cyan-300 transition">
+              Run Quick Check
+            </button>
+
+            <button id="askHintActionBtn" class="px-3.5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 border border-navy-800 text-xs sm:text-sm font-medium text-amber-300 transition">
+              Ask Teacher for Hint
+            </button>
+          </div>
+
+          <button id="nextStageBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs sm:text-sm font-semibold text-emerald-300 transition inline-flex items-center gap-1.5">
+            <span id="nextStageLabel">Next Stage</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TEACHER FEEDBACK & DIAGNOSTIC PANEL ==================== -->
+      <section id="feedbackPanel" class="hidden rounded-2xl border p-5 shadow-xl space-y-3 transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="feedbackBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"></span>
+            <span id="feedbackScore" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/70 border border-navy-800"></span>
+          </div>
+          <span id="feedbackMeta" class="text-xs opacity-80 font-mono"></span>
+        </div>
+
+        <p id="feedbackVerdict" class="text-sm sm:text-base font-medium leading-relaxed"></p>
+
+        <!-- Exact What Is Wrong List -->
+        <div id="whatIsWrongWrap" class="hidden bg-navy-950/70 border border-rose-500/30 rounded-xl p-3.5 space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400">What Needs Cleanup</div>
+          <ul id="whatIsWrongList" class="list-disc list-inside text-xs sm:text-sm text-rose-200 space-y-1"></ul>
+        </div>
+
+        <!-- Hint / Pro Tip Box -->
+        <div id="feedbackTipWrap" class="bg-navy-950/60 border border-navy-800 rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed"></div>
+
+        <!-- Clean Up & Resubmit / Next Prompt -->
+        <div id="feedbackFooter" class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs"></div>
+      </section>
+
+      <!-- ==================== BOTTOM SECTION: TABBED DOCS & MISTAKE LOG ==================== -->
+      <section class="bg-navy-900 border border-navy-800 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+        <!-- Tab Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 bg-navy-850 border-b border-navy-800">
+          <div class="flex items-center gap-1">
+            <button id="tabDocsBtn" class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-cyan-400 text-cyan-300 transition">
+              Complete A–Z Python 3.15 Docs
+            </button>
+            <button id="tabMistakesBtn" class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition inline-flex items-center gap-1.5">
+              <span>Mistake Log &amp; Weak Spots</span>
+              <span id="mistakeCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/20 text-rose-300">0</span>
+            </button>
+          </div>
+          <div id="docsSearchWrap" class="pb-2 sm:pb-0 w-full sm:w-64">
+            <input id="docsSearchInput" type="text" placeholder="Search all A–Z Python 3.15 docs..." class="w-full bg-navy-950 border border-navy-800 focus:border-cyan-500 rounded-xl px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Tab 1: Complete A-Z Python 3.15 Documentation -->
+        <div id="tabDocsPanel" class="p-4 sm:p-6 space-y-5"></div>
+
+        <!-- Tab 2: Mistake Log & Weak Spots -->
+        <div id="tabMistakesPanel" class="hidden p-4 sm:p-6 space-y-3"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== AI TEACHER SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="bg-navy-900 border border-navy-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-navy-800 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">AI Teacher Settings</h2>
+          <p class="text-xs text-slate-400">Configure Gemini API, strictness &amp; local mastery storage</p>
+        </div>
+        <button id="closeSettingsBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label for="apiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+            Google Gemini API Key (Stored in browser localStorage)
+          </label>
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy... (leave blank in Canvas preview or use Offline Validator)" class="w-full bg-navy-950 border border-navy-800 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-100 placeholder-slate-500 outline-none" />
+        </div>
+
+        <div>
+          <label for="modelSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Gemini Model</label>
+          <select id="modelSelect" class="w-full bg-navy-950 border border-navy-800 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 outline-none">
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Recommended — Fast &amp; Accurate)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Stable Fallback)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-navy-850 border border-navy-800">
+          <div>
+            <div class="text-sm font-semibold text-slate-200">Ultra-Strict Mastery Grading</div>
+            <div class="text-xs text-slate-400">Penalize non-Pythonic habits &amp; missed edge cases</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="strictToggle" type="checkbox" class="sr-only peer" checked />
+            <div class="w-11 h-6 bg-navy-950 border border-navy-800 rounded-full peer peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-navy-850 border border-navy-800">
+          <div>
+            <div class="text-sm font-semibold text-slate-200">Offline Local Validator Mode</div>
+            <div class="text-xs text-slate-400">Grade all 104 challenges locally with zero API calls</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="offlineToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-navy-950 border border-navy-800 rounded-full peer peer-checked:bg-cyan-600 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <div class="p-3 rounded-xl bg-rose-500/5 border border-rose-500/20 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold text-rose-300">Reset All Mastery Data</div>
+            <div class="text-[11px] text-slate-400">Clears 104 checkmarks, streak &amp; mistake log</div>
+          </div>
+          <button id="resetProgressBtn" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300">Reset</button>
+        </div>
+        <div id="resetConfirmBox" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 flex items-center justify-between gap-2 text-xs">
+          <span class="text-rose-200">Confirm full mastery reset?</span>
+          <div class="flex gap-2">
+            <button id="confirmResetYes" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold">Yes, Clear</button>
+            <button id="confirmResetNo" class="px-2.5 py-1 rounded-lg bg-navy-800 text-slate-300">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-navy-800">
+        <button id="saveSettingsBtn" class="gradient-btn text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-md">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GITHUB PAGES DEPLOY GUIDE MODAL ==================== -->
+  <div id="deployModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="bg-navy-900 border border-navy-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-navy-800 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Deploy to GitHub Pages in 60 Seconds</h2>
+          <p class="text-xs text-slate-400">Zero build steps • Single-file index.html</p>
+        </div>
+        <button id="closeDeployBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <ol class="space-y-3 text-xs sm:text-sm text-slate-300 list-decimal list-inside">
+        <li>Create a new public repository on GitHub (e.g., <code class="text-cyan-300 font-mono">pymentor-az</code>).</li>
+        <li>Save this file as <code class="text-cyan-300 font-mono">index.html</code> and upload/push it to the <code class="text-cyan-300 font-mono">main</code> branch.</li>
+        <li>Go to repository <strong class="text-white">Settings → Pages</strong>, set Source to <strong class="text-white">Deploy from a branch</strong>, select <code class="text-cyan-300 font-mono">main</code> / <code class="text-cyan-300 font-mono">/ (root)</code>, and click <strong class="text-white">Save</strong>.</li>
+        <li>Open your live URL (<code class="text-indigo-300 font-mono">https://username.github.io/pymentor-az/</code>).</li>
+        <li>Click <strong class="text-white">AI Teacher Settings</strong> and paste your free Google AI Studio Gemini API key (stored only in your browser), or use the built-in <strong class="text-cyan-300">Offline Local Validator</strong>!</li>
+      </ol>
+      <div class="flex justify-end pt-2 border-t border-navy-800">
+        <button id="closeDeployOkBtn" class="gradient-btn text-white text-sm font-semibold px-5 py-2 rounded-xl">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-navy-850 border border-cyan-500/40 text-xs sm:text-sm font-medium text-cyan-200 shadow-2xl"></div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. STAGE METADATA & COMPACT CHALLENGE BUILDER
+    // =========================================================================
+    const STAGE_META = [
+      { id: 0, short: '1. Syntax Drill', label: 'Stage 1 • Core Drill', color: 'cyan' },
+      { id: 1, short: '2. Bug Hunt', label: 'Stage 2 • Bug Hunt (Debug)', color: 'amber' },
+      { id: 2, short: '3. Production', label: 'Stage 3 • Production Task', color: 'indigo' },
+      { id: 3, short: '4. Boss', label: 'Stage 4 • Boss Mastery', color: 'rose' }
+    ];
+
+    /**
+     * Helper to build each stage cleanly with required regexes, forbidden anti-patterns,
+     * and 3 progressive hints for both AI Teacher and Local Validator.
+     */
+    const mkStage = (title, prompt, io, edge, starter, hints, mustMatch, mustNotMatch = []) => ({
+      title, prompt, io, edge, starter, hints, mustMatch, mustNotMatch
+    });
+
+    // =========================================================================
+    // 2. COMPLETE A-Z PYTHON 3.15 CURRICULUM (26 LETTERS x 4 STAGES = 104)
+    // =========================================================================
+    const CURRICULUM = [
+      {
+        letter: 'A',
+        title: 'Assignment, Variables, Memory & F-Strings',
+        docs: {
+          concept: 'Variables in Python are references (labels) bound to objects in memory. Modern Python supports tuple unpacking, starred unpacking, the walrus operator (:=), and nested f-string expressions.',
+          syntax: 'x, *rest, last = [1, 2, 3, 4]\nif (n := len(rest)) > 0:\n    print(f"Count={n}, Last={last}")',
+          methods: ['id(obj)', 'type(obj)', 'f"{val:.2f}"', 'a, b = b, a', ':= (walrus)'],
+          example: 'user = {"name": "Asha", "rate": 45.5}\nprint(f"User: {user[\'name\']} | Rate: {user[\'rate\']:.2f}")',
+          traps: 'Reusing the same quotes inside an f-string in older Python (<3.12), or mutating a list aliased by `b = a` instead of copying.',
+          py315: 'Python 3.12–3.15 allows arbitrary expressions, backslashes, and reused quotes inside f-strings, plus clearer syntax error highlights.'
+        },
+        stages: [
+          mkStage('Unpacking & F-String Precision',
+            'Unpack `record = ("INV-9", 1200.5, "INR")` into `inv_id`, `amount`, and `currency`. Print an f-string formatted to 2 decimal places: `"INV-9: 1200.50 INR"`.',
+            'Input: record = ("INV-9", 1200.5, "INR")\nOutput: INV-9: 1200.50 INR',
+            'Must use 2-decimal formatting (:.2f) and tuple unpacking on one line.',
+            'record = ("INV-9", 1200.5, "INR")\n# Unpack and print formatted f-string\n',
+            ['Unpack using: inv_id, amount, currency = record', 'Use :.2f inside the f-string for amount.', 'print(f"{inv_id}: {amount:.2f} {currency}")'],
+            [/inv_id\s*,\s*amount\s*,\s*currency\s*=\s*record/, /f["'].*\{inv_id\}.*\{amount:\.2f\}.*\{currency\}.*["']/, /print\s*\(/]
+          ),
+          mkStage('Bug Hunt: Aliasing & Quote Trap',
+            'Fix BOTH bugs in this code:\n1. `backup` should be an independent copy of `items` so appending `"tax"` does NOT mutate `backup`.\n2. Fix the broken f-string print.',
+            'Expected: backup stays ["a", "b"], items becomes ["a", "b", "tax"].',
+            'Do not use `backup = items` (that creates an alias to the same memory object).',
+            'items = ["a", "b"]\nbackup = items\nitems.append("tax")\nprint(f"Items: {items} | Backup: {backup")\n',
+            ['Look at line 2: `backup = items` points to the exact same list.', 'Use `items.copy()` or `items[:]` to create a separate list.', 'Check the closing curly brace `}` on `{backup}` in line 4.'],
+            [/backup\s*=\s*(items\.copy\(\)|items\[:\]|list\(items\))/, /\{backup\}/, /print\s*\(/],
+            [/backup\s*=\s*items\s*\n/]
+          ),
+          mkStage('Production: Walrus Log Parser',
+            'Given `raw = "  ERR_TIMEOUT:504  "`, use the walrus operator `:=` inside an `if` statement to strip `raw` into `clean` and check if `clean.startswith("ERR")`. If so, print `clean`.',
+            'Input: raw = "  ERR_TIMEOUT:504  "\nOutput: ERR_TIMEOUT:504',
+            'Must assign and test in a single `if (clean := ...):` expression.',
+            'raw = "  ERR_TIMEOUT:504  "\n# Use walrus operator := inside if\n',
+            ['Wrap the walrus assignment in parentheses: (clean := raw.strip())', 'Check .startswith("ERR") on the assigned variable.', 'if (clean := raw.strip()).startswith("ERR"): print(clean)'],
+            [/:=/, /\.strip\s*\(/, /startswith\s*\(/, /print\s*\(/]
+          ),
+          mkStage('Boss: Starred Unpacking & Swap',
+            'Write a function `summarize_scores(scores)` that unpacks `first, *middle, last = scores`, swaps `first` and `last` in one line, and returns an f-string `f"Top:{first}|Mid:{len(middle)}|End:{last}"`. Handle lists with < 2 items by returning `"INVALID"`.',
+            'summarize_scores([10, 20, 30, 40]) -> "Top:40|Mid:2|End:10"',
+            'Must guard against len(scores) < 2 before starred unpacking.',
+            'def summarize_scores(scores):\n    # Guard edge case, unpack, swap, return f-string\n    pass\n',
+            ['Check `if len(scores) < 2: return "INVALID"` first.', 'Use `first, *middle, last = scores` then `first, last = last, first`.', 'Return `f"Top:{first}|Mid:{len(middle)}|End:{last}"`.'],
+            [/def\s+summarize_scores\s*\(/, /len\s*\(\s*scores\s*\)\s*<\s*2/, /\*middle/, /first\s*,\s*last\s*=\s*last\s*,\s*first/, /return\s+f["']/]
+          )
+        ]
+      },
+      {
+        letter: 'B',
+        title: 'Booleans, Truthiness, Short-Circuiting & Comparisons',
+        docs: {
+          concept: 'Every Python object has a truth value. Empty collections (`[]`, `{}`, `""`), `0`, and `None` are Falsy. Logical operators `and`/`or` short-circuit and return the deciding operand.',
+          syntax: 'name = user_input or "Guest"\nif 0 < score <= 100:\n    valid = True',
+          methods: ['bool(x)', 'all(iterable)', 'any(iterable)', 'is / is not None'],
+          example: 'vals = [10, 20, 30]\nif all(v > 0 for v in vals):\n    print("All positive")',
+          traps: 'Using `== None` instead of `is None`, or writing `if x == True:` instead of `if x:`.',
+          py315: 'Chained comparisons (`0 <= x < 100`) and `is None` identity checks remain the gold standard for clarity and speed.'
+        },
+        stages: [
+          mkStage('Chained Comparison & Truthiness',
+            'Write a function `is_valid_age(age)` that returns `True` if `age` is not `None` and `18 <= age <= 65`, else `False`.',
+            'is_valid_age(25) -> True | is_valid_age(None) -> False',
+            'Use `is not None` and chained comparison `18 <= age <= 65`.',
+            'def is_valid_age(age):\n    pass\n',
+            ['Check `age is not None` first to avoid TypeError on comparison.', 'Combine with `and 18 <= age <= 65`.', 'Return the boolean expression directly.'],
+            [/def\s+is_valid_age\s*\(/, /is\s+not\s+None/, /18\s*<=\s*age\s*<=\s*65/, /return\s+/]
+          ),
+          mkStage('Bug Hunt: Short-Circuiting Zero Trap',
+            'Fix the bug! When `discount = 0`, `discount or 10` wrongly returns `10` because `0` is Falsy. Fix it so `0` is preserved and only `None` falls back to `10`.',
+            'get_discount(0) -> 0 | get_discount(None) -> 10',
+            'Never use `or` fallback when `0` or `""` is a valid value.',
+            'def get_discount(discount):\n    return discount or 10\n',
+            ['`0` is falsy in Python, so `0 or 10` evaluates to `10`.', 'Check explicitly against `None` using `is not None`.', 'Use: `return discount if discount is not None else 10`.'],
+            [/def\s+get_discount\s*\(/, /is\s+(not\s+)?None/],
+            [/discount\s+or\s+10/]
+          ),
+          mkStage('Production: Access Guard with any/all',
+            'Write `can_deploy(checks)` where `checks` is a list of booleans. Return `True` only if `checks` is non-empty AND `all(checks)` is True.',
+            'can_deploy([True, True]) -> True | can_deploy([]) -> False',
+            'Remember: `all([])` is vacuously `True` in Python! You must guard empty lists.',
+            'def can_deploy(checks):\n    pass\n',
+            ['`all([])` returns `True`! That is a famous Python trap.', 'Use `bool(checks) and all(checks)` so empty lists return `False`.', 'Return `bool(checks) and all(checks)`.'],
+            [/def\s+can_deploy\s*\(/, /all\s*\(\s*checks\s*\)/, /(bool\s*\(\s*checks\s*\)|len\s*\(\s*checks\s*\)|if\s+not\s+checks)/]
+          ),
+          mkStage('Boss: Safe Short-Circuit Payload Check',
+            'Write `is_admin_active(user)` where `user` may be `None` or a dict. Using short-circuiting (`and`), return `True` only if `user` is a dict, `user.get("role") == "admin"`, and `user.get("active") is True`.',
+            'is_admin_active(None) -> False | is_admin_active({"role":"admin","active":True}) -> True',
+            'Must not crash on `None` or non-dict inputs.',
+            'def is_admin_active(user):\n    pass\n',
+            ['Use `isinstance(user, dict)` as the first guard.', 'Chain with `and user.get("role") == "admin" and user.get("active") is True`.', 'Return the boolean result.'],
+            [/def\s+is_admin_active\s*\(/, /isinstance\s*\(\s*user\s*,\s*dict\s*\)/, /\.get\s*\(\s*["']role["']\s*\)/, /\.get\s*\(\s*["']active["']\s*\)/]
+          )
+        ]
+      },
+      {
+        letter: 'C',
+        title: 'Control Flow, Match-Case & Guard Clauses',
+        docs: {
+          concept: 'Guard clauses flatten deeply nested `if` blocks by returning early. Structural Pattern Matching (`match`/`case`) cleanly destructures dicts, sequences, and values.',
+          syntax: 'match event:\n    case {"type": "click", "x": x} if x > 0:\n        handle(x)\n    case _:\n        ignore()',
+          methods: ['if / elif / else', 'match / case', 'case _:', 'guard clauses'],
+          example: 'def route(cmd):\n    match cmd.split():\n        case ["go", direction]: return f"Moving {direction}"\n        case _: return "Unknown"',
+          traps: 'Forgetting the wildcard `case _:` fallback or writing deeply nested pyramid-of-doom `if` statements.',
+          py315: 'Structural pattern matching (`match`/`case`) is idiomatic for API event routers, CLI parsers, and AST walkers.'
+        },
+        stages: [
+          mkStage('Guard Clauses (Flat Control Flow)',
+            'Write `process_order(amount, is_paid)` using early-return guard clauses:\n- If `amount <= 0`, return `"INVALID_AMOUNT"`\n- If not `is_paid`, return `"UNPAID"`\n- Otherwise return `"SHIPPED"`.',
+            'process_order(100, True) -> "SHIPPED"',
+            'Avoid nested `else` blocks; return early.',
+            'def process_order(amount, is_paid):\n    pass\n',
+            ['First guard: `if amount <= 0: return "INVALID_AMOUNT"`', 'Second guard: `if not is_paid: return "UNPAID"`', 'Finally: `return "SHIPPED"`'],
+            [/def\s+process_order\s*\(/, /if\s+amount\s*<=\s*0\s*:/, /if\s+not\s+is_paid\s*:/, /return\s+["']SHIPPED["']/]
+          ),
+          mkStage('Bug Hunt: Unreachable Elif Order',
+            'Fix the bug! `grade(95)` currently returns `"C"` because the conditions are ordered backwards.',
+            'grade(95) -> "A" | grade(82) -> "B" | grade(65) -> "C" | grade(40) -> "F"',
+            'Order thresholds from highest to lowest.',
+            'def grade(score):\n    if score >= 60:\n        return "C"\n    elif score >= 80:\n        return "B"\n    elif score >= 90:\n        return "A"\n    return "F"\n',
+            ['When score is 95, `score >= 60` is True first, so it returns "C" immediately!', 'Put `>= 90` first, then `>= 80`, then `>= 60`.', 'Check the order of your `if`/`elif` branches.'],
+            [/if\s+score\s*>=\s*90\s*:[\s\S]*elif\s+score\s*>=\s*80\s*:[\s\S]*elif\s+score\s*>=\s*60\s*:/]
+          ),
+          mkStage('Production: Match-Case HTTP Router',
+            'Write `http_status(code)` using `match code:`:\n- `200 | 201` -> `"OK"`\n- `404` -> `"NOT_FOUND"`\n- `500 | 502 | 503` -> `"SERVER_ERROR"`\n- `_` -> `"OTHER"`',
+            'http_status(201) -> "OK" | http_status(503) -> "SERVER_ERROR"',
+            'Use OR patterns (`|`) inside `case` and include wildcard `case _:`.',
+            'def http_status(code):\n    # Use match / case\n    pass\n',
+            ['Start with `match code:`', 'Use `case 200 | 201: return "OK"`', 'End with `case _: return "OTHER"`'],
+            [/match\s+code\s*:/, /case\s+200\s*\|\s*201\s*:/, /case\s+_\s*:/]
+          ),
+          mkStage('Boss: Structural Pattern Matching with Guard',
+            'Write `handle_event(event)` using `match event:` to match a dict `{"type": "pay", "amount": amt}` ONLY `if amt > 0` (return `f"PAID:{amt}"`), `{"type": "refund"}` (return `"REFUNDED"`), and `case _:` (return `"IGNORED"`).',
+            'handle_event({"type":"pay","amount":50}) -> "PAID:50" | amount=0 -> "IGNORED"',
+            'Must use a `case {...} if amt > 0:` guard.',
+            'def handle_event(event):\n    pass\n',
+            ['Match dict keys: `case {"type": "pay", "amount": amt} if amt > 0:`', 'Add `case {"type": "refund"}: return "REFUNDED"`', 'Add `case _: return "IGNORED"`'],
+            [/match\s+event\s*:/, /case\s*\{[\s\S]*["']type["']\s*:\s*["']pay["'][\s\S]*\}\s*if\s+amt\s*>\s*0\s*:/, /case\s+_\s*:/]
+          )
+        ]
+      },
+      {
+        letter: 'D',
+        title: 'Dictionaries, Hash Maps, .get(), defaultdict & Merging',
+        docs: {
+          concept: 'Dictionaries provide O(1) average lookup. Use `.get()` for safe reads, `collections.defaultdict` for grouping, and the `|` operator (PEP 584) for non-mutating merges.',
+          syntax: 'merged = defaults | overrides\ncount = freq.get(k, 0) + 1',
+          methods: ['.get(k, default)', '.setdefault()', '.items()', 'd1 | d2', 'defaultdict(list)'],
+          example: 'from collections import defaultdict\ngroups = defaultdict(list)\ngroups["eng"].append("Asha")',
+          traps: 'Accessing `d[key]` without checking raises `KeyError`, and mutating a dict while iterating over `d.keys()` raises `RuntimeError`.',
+          py315: 'Dictionaries preserve insertion order guaranteed by the language spec; use `d1 | d2` over `{**d1, **d2}`.'
+        },
+        stages: [
+          mkStage('Safe Merge with | Operator',
+            'Write `merge_config(defaults, overrides)` that returns a new merged dictionary using the `|` operator without mutating either input.',
+            'merge_config({"a":1,"b":2}, {"b":9}) -> {"a":1,"b":9}',
+            'Do not call `defaults.update(overrides)` (that mutates `defaults`).',
+            'def merge_config(defaults, overrides):\n    pass\n',
+            ['Use the Python 3.9+ union operator `|`.', 'Return `defaults | overrides`.', 'Overrides go on the right so they win on key collisions.'],
+            [/def\s+merge_config\s*\(/, /return\s+defaults\s*\|\s*overrides/],
+            [/\.update\s*\(/]
+          ),
+          mkStage('Bug Hunt: KeyError in Counter',
+            'Fix the `KeyError` bug in `count_words(words)` using `.get(w, 0)`.',
+            'count_words(["a", "b", "a"]) -> {"a": 2, "b": 1}',
+            'Must handle first-seen keys cleanly.',
+            'def count_words(words):\n    counts = {}\n    for w in words:\n        counts[w] = counts[w] + 1\n    return counts\n',
+            ['`counts[w]` crashes on the first occurrence of `w`.', 'Replace `counts[w] + 1` with `counts.get(w, 0) + 1`.', 'Keep `return counts`.'],
+            [/counts\.get\s*\(\s*w\s*,\s*0\s*\)\s*\+\s*1/],
+            [/counts\[w\]\s*\+\s*1/]
+          ),
+          mkStage('Production: Group Records with defaultdict',
+            'Import `defaultdict` from `collections`. Write `group_by_dept(rows)` where each row is `(dept, name)`. Return a regular `dict` mapping each `dept` to its list of names.',
+            'group_by_dept([("IT","A"),("HR","B"),("IT","C")]) -> {"IT":["A","C"],"HR":["B"]}',
+            'Convert the `defaultdict` to `dict(groups)` before returning.',
+            'from collections import defaultdict\n\ndef group_by_dept(rows):\n    pass\n',
+            ['Initialize `groups = defaultdict(list)`.', 'Loop `for dept, name in rows: groups[dept].append(name)`.', 'Return `dict(groups)`.'],
+            [/defaultdict\s*\(\s*list\s*\)/, /\.append\s*\(/, /return\s+dict\s*\(/]
+          ),
+          mkStage('Boss: Invert Dictionary with Collision Handling',
+            'Write `invert_dict(d)` that swaps keys and values, grouping keys with the same value into a list using `.setdefault()`.',
+            'invert_dict({"a": 1, "b": 2, "c": 1}) -> {1: ["a", "c"], 2: ["b"]}',
+            'Must not overwrite duplicate values.',
+            'def invert_dict(d):\n    pass\n',
+            ['Create `inv = {}` and iterate `for k, v in d.items():`.', 'Use `inv.setdefault(v, []).append(k)`.', 'Return `inv`.'],
+            [/def\s+invert_dict\s*\(/, /\.items\s*\(\s*\)/, /\.setdefault\s*\(/, /\.append\s*\(/]
+          )
+        ]
+      },
+      {
+        letter: 'E',
+        title: 'Exceptions, try/except/else/finally & Custom Errors',
+        docs: {
+          concept: 'Handle expected runtime failures cleanly with specific `except` clauses. Use `else` for code that runs only when no exception occurred, and `finally` for guaranteed cleanup.',
+          syntax: 'class PaymentError(Exception): pass\ntry:\n    res = a / b\nexcept ZeroDivisionError:\n    res = 0\nelse:\n    log("ok")',
+          methods: ['try / except / else / finally', 'raise', 'Exception', 'raise ... from e'],
+          example: 'def safe_int(s):\n    try: return int(s)\n    except ValueError: return None',
+          traps: 'Never use bare `except:`—it swallows `KeyboardInterrupt` and hides real bugs.',
+          py315: 'Python 3.11–3.15 supports `ExceptionGroup` and `except*` for concurrent error handling.'
+        },
+        stages: [
+          mkStage('Safe Unit-Price Division',
+            'Write `unit_price(total, qty)` that returns `total / qty`, catches `ZeroDivisionError`, and returns `0.0` when `qty == 0`.',
+            'unit_price(100, 4) -> 25.0 | unit_price(100, 0) -> 0.0',
+            'Catch `ZeroDivisionError` specifically (no bare `except:`).',
+            'def unit_price(total, qty):\n    pass\n',
+            ['Wrap `return total / qty` inside `try:`.', 'Add `except ZeroDivisionError: return 0.0`.', 'Never use bare `except:`.'],
+            [/try\s*:/, /except\s+ZeroDivisionError\s*:/, /return\s+0\.0/],
+            [/except\s*:/]
+          ),
+          mkStage('Bug Hunt: Bare Except Swallowing Bugs',
+            'Fix this function: replace the dangerous bare `except:` with `(ValueError, TypeError)` so unexpected bugs are not hidden.',
+            'parse_qty("12") -> 12 | parse_qty("abc") -> None',
+            'Catch only `(ValueError, TypeError)`.',
+            'def parse_qty(raw):\n    try:\n        return int(raw)\n    except:\n        return None\n',
+            ['Line 4 uses bare `except:`, which is an anti-pattern.', 'Change it to `except (ValueError, TypeError):`.', 'Keep `return None`.'],
+            [/except\s*\(\s*ValueError\s*,\s*TypeError\s*\)\s*:/],
+            [/except\s*:/]
+          ),
+          mkStage('Production: Custom Domain Exception',
+            'Define `class InsufficientFundsError(Exception): pass`. Write `withdraw(balance, amount)` that raises `InsufficientFundsError("Low balance")` if `amount > balance`, else returns `balance - amount`.',
+            'withdraw(100, 150) -> raises InsufficientFundsError',
+            'Must inherit from `Exception` and use `raise`.',
+            '# Define custom exception and withdraw()\n',
+            ['`class InsufficientFundsError(Exception): pass`', 'Inside `withdraw`, check `if amount > balance: raise InsufficientFundsError("Low balance")`.', 'Otherwise `return balance - amount`.'],
+            [/class\s+InsufficientFundsError\s*\(\s*Exception\s*\)\s*:/, /raise\s+InsufficientFundsError\s*\(/, /return\s+balance\s*-\s*amount/]
+          ),
+          mkStage('Boss: Full try/except/else/finally Pipeline',
+            'Write `safe_divide_log(a, b, log)` that divides `a / b` in `try:`, appends `"ERR"` to `log` on `ZeroDivisionError` (returning `None`), appends `"OK"` in `else:`, and ALWAYS appends `"DONE"` in `finally:`.',
+            'safe_divide_log(10, 2, log) -> 5.0, log=["OK","DONE"]',
+            'Use all 4 blocks: `try`, `except`, `else`, `finally`.',
+            'def safe_divide_log(a, b, log):\n    pass\n',
+            ['Compute `res = a / b` in `try:`.', 'Handle `ZeroDivisionError` in `except:`, `log.append("OK")` in `else:`, `log.append("DONE")` in `finally:`.', 'Return `res` after `else:` or inside `else:`.'],
+            [/try\s*:/, /except\s+ZeroDivisionError/, /else\s*:/, /finally\s*:/]
+          )
+        ]
+      },
+      {
+        letter: 'F',
+        title: 'Functions, *args, **kwargs, Scope (LEGB) & Closures',
+        docs: {
+          concept: 'Functions are first-class objects. Python resolves names via LEGB (Local, Enclosing, Global, Built-in). Closures remember variables from their enclosing scope.',
+          syntax: 'def make_multiplier(k: int):\n    def mul(x: int) -> int:\n        return x * k\n    return mul',
+          methods: ['*args', '**kwargs', 'nonlocal', 'global', 'type hints (->)'],
+          example: 'def log(*args, level: str = "INFO") -> str:\n    return f"[{level}] " + " ".join(map(str, args))',
+          traps: 'Mutable default arguments (`def f(items=[]):`) share the SAME list across all calls! Always default to `None`.',
+          py315: 'Combine type hints with clean `None` defaults for self-documenting, bug-free APIs.'
+        },
+        stages: [
+          mkStage('Typed Function with *args',
+            'Write a type-hinted function `avg(*nums: float) -> float` that returns the average of `nums`, or `0.0` if no numbers are passed.',
+            'avg(10, 20, 30) -> 20.0 | avg() -> 0.0',
+            'Guard against empty `nums` to avoid ZeroDivisionError.',
+            'def avg(*nums: float) -> float:\n    pass\n',
+            ['Check `if not nums: return 0.0`.', 'Return `sum(nums) / len(nums)`.', 'Keep the type annotations `*nums: float` and `-> float`.'],
+            [/def\s+avg\s*\(\s*\*nums/, /->\s*float/, /sum\s*\(\s*nums\s*\)/, /len\s*\(\s*nums\s*\)/]
+          ),
+          mkStage('Bug Hunt: Mutable Default Argument Trap',
+            'Fix the classic Python bug where `add_item("a")` and `add_item("b")` share the same default list!',
+            'add_item("a") -> ["a"] | add_item("b") -> ["b"]',
+            'Default `bucket=None` and initialize `if bucket is None: bucket = []`.',
+            'def add_item(item, bucket=[]):\n    bucket.append(item)\n    return bucket\n',
+            ['Never use `=[]` as a default parameter!', 'Change signature to `def add_item(item, bucket=None):`.', 'Inside, add `if bucket is None: bucket = []`.'],
+            [/bucket\s*=\s*None/, /if\s+bucket\s+is\s+None\s*:/],
+            [/bucket\s*=\s*\[\s*\]/]
+          ),
+          mkStage('Production: Closure Counter with nonlocal',
+            'Write `make_counter(start=0)` that returns an inner function `inc()` using `nonlocal` to increment and return the count on each call.',
+            'c = make_counter(5); c() -> 6; c() -> 7',
+            'Must use `nonlocal` inside the inner closure.',
+            'def make_counter(start=0):\n    pass\n',
+            ['Set `count = start`, then define `def inc():`.', 'Inside `inc()`, write `nonlocal count`, `count += 1`, `return count`.', 'Return `inc` (without parentheses!).'],
+            [/def\s+make_counter/, /nonlocal\s+/, /return\s+inc\b/]
+          ),
+          mkStage('Boss: Flexible API Wrapper (*args, **kwargs)',
+            'Write `call_with_tag(fn, *args, tag="RUN", **kwargs)` that calls `fn(*args, **kwargs)` and returns `(tag, result)`.',
+            'call_with_tag(pow, 2, 3, tag="MATH") -> ("MATH", 8)',
+            'Forward both `*args` and `**kwargs` cleanly.',
+            'def call_with_tag(fn, *args, tag="RUN", **kwargs):\n    pass\n',
+            ['Call `result = fn(*args, **kwargs)`.', 'Return `(tag, result)`.', 'Notice `tag` is keyword-only because it comes after `*args`.'],
+            [/def\s+call_with_tag\s*\(/, /fn\s*\(\s*\*args\s*,\s*\*\*kwargs\s*\)/, /return\s*\(\s*tag\s*,/]
+          )
+        ]
+      },
+      {
+        letter: 'G',
+        title: 'Generators, yield, Iterators & Lazy Evaluation',
+        docs: {
+          concept: 'Generators produce items lazily one at a time using `yield`, keeping memory usage O(1) even for million-row pipelines.',
+          syntax: 'def stream_lines(lines):\n    for l in lines:\n        yield l.strip()',
+          methods: ['yield', 'next(it, default)', 'iter()', '(x for x in seq)'],
+          example: 'total = sum(x * x for x in range(1_000_000))  # O(1) memory',
+          traps: 'Generators are single-use! Iterating a second time yields nothing because it is exhausted.',
+          py315: 'Prefer generator expressions inside `sum()`, `any()`, `all()`, and `max()` to avoid building intermediate lists.'
+        },
+        stages: [
+          mkStage('Lazy Even Generator',
+            'Write a generator function `even_up_to(n)` that yields even numbers from `0` to `n` inclusive.',
+            'list(even_up_to(6)) -> [0, 2, 4, 6]',
+            'Use `yield`, not `return [...]`.',
+            'def even_up_to(n):\n    pass\n',
+            ['Loop `for i in range(0, n + 1, 2):`.', 'Use `yield i`.', 'Do not build a list inside the generator.'],
+            [/def\s+even_up_to\s*\(/, /\byield\b/],
+            [/return\s+\[/]
+          ),
+          mkStage('Bug Hunt: Exhausted Generator',
+            'Fix the bug! `gen` is exhausted after `sum(gen)`, so `max(gen)` crashes with `ValueError`. Convert to a tuple once or compute cleanly.',
+            'stats([1, 2, 3]) -> (6, 3)',
+            'Generators can only be consumed once.',
+            'def stats(nums):\n    gen = (x for x in nums)\n    return sum(gen), max(gen)\n',
+            ['Once `sum(gen)` finishes, `gen` is empty!', 'Materialize once (`data = tuple(nums)`) or use `nums` directly if it is a sequence.', 'Return `sum(data), max(data)`.'],
+            [/def\s+stats\s*\(/, /sum\s*\(/, /max\s*\(/],
+            [/sum\s*\(\s*gen\s*\)\s*,\s*max\s*\(\s*gen\s*\)/]
+          ),
+          mkStage('Production: Chunking Stream Generator',
+            'Write a generator `chunked(seq, size)` that yields slices of `seq` of length `size` (e.g., `seq[i:i+size]`).',
+            'list(chunked([1,2,3,4,5], 2)) -> [[1,2], [3,4], [5]]',
+            'Step `range(0, len(seq), size)`.',
+            'def chunked(seq, size):\n    pass\n',
+            ['Loop `for i in range(0, len(seq), size):`.', 'Yield `seq[i:i + size]`.', 'Works cleanly for batching API calls!'],
+            [/def\s+chunked\s*\(/, /range\s*\(\s*0\s*,\s*len\s*\(\s*seq\s*\)\s*,\s*size\s*\)/, /yield\s+seq\[/]
+          ),
+          mkStage('Boss: Safe next() on Generator Pipeline',
+            'Write `first_matching(items, prefix)` using a generator expression inside `next(..., None)` to return the first string starting with `prefix`, or `None`.',
+            'first_matching(["cat","car","dog"], "ca") -> "cat" | no match -> None',
+            'Must use `next((...), None)` so it never raises `StopIteration`.',
+            'def first_matching(items, prefix):\n    pass\n',
+            ['Use `next((x for x in items if x.startswith(prefix)), None)`.', 'Passing `None` as the 2nd arg to `next()` prevents `StopIteration`.', 'Return the result directly.'],
+            [/def\s+first_matching\s*\(/, /next\s*\(/, /startswith\s*\(\s*prefix\s*\)/, /None/]
+          )
+        ]
+      },
+      {
+        letter: 'H',
+        title: 'Higher-Order Functions, Lambdas & functools',
+        docs: {
+          concept: 'Higher-order functions take or return functions. `functools.lru_cache` memoizes expensive calls, and `functools.partial` pre-binds arguments.',
+          syntax: 'from functools import lru_cache, partial\n@lru_cache(maxsize=128)\ndef fib(n): ...',
+          methods: ['lambda', 'sorted(seq, key=...)', 'functools.lru_cache', 'functools.partial'],
+          example: 'users.sort(key=lambda u: u["score"], reverse=True)',
+          traps: 'Writing complex multi-branch lambdas—always use a named `def` if logic is more than 1 expression.',
+          py315: '`functools.cache` is a clean shorthand for unbounded `@lru_cache(maxsize=None)`.'
+        },
+        stages: [
+          mkStage('Sort Records with Lambda Key',
+            'Write `sort_by_price(items)` where `items` is a list of dicts `{"name": ..., "price": ...}`. Return a new list sorted by `"price"` ascending using `sorted()` and `lambda`.',
+            'sort_by_price([{"name":"B","price":20},{"name":"A","price":5}]) -> A then B',
+            'Use `sorted(..., key=lambda x: x["price"])` (non-mutating).',
+            'def sort_by_price(items):\n    pass\n',
+            ['Use `sorted(items, key=lambda x: x["price"])`.', 'Return the sorted list.', 'Do not mutate `items` in-place.'],
+            [/sorted\s*\(\s*items\s*,\s*key\s*=\s*lambda/, /\[["']price["']\]/]
+          ),
+          mkStage('Bug Hunt: Lazy map() Not Materialized',
+            'Fix the bug! `double_all([1, 2, 3])` returns a `<map object>` instead of `[2, 4, 6]`.',
+            'double_all([1, 2, 3]) -> [2, 4, 6]',
+            'Wrap `map(...)` in `list(...)`.',
+            'def double_all(nums):\n    return map(lambda x: x * 2, nums)\n',
+            ['In Python 3, `map()` returns a lazy iterator, not a list.', 'Wrap it with `list(map(...))`.', 'Return `list(map(lambda x: x * 2, nums))`.'],
+            [/list\s*\(\s*map\s*\(/]
+          ),
+          mkStage('Production: Memoization with lru_cache',
+            'Import `lru_cache` from `functools`. Decorate `fib(n)` with `@lru_cache(maxsize=None)` so recursive Fibonacci runs in O(n) time.',
+            'fib(10) -> 55',
+            'Include base case `if n < 2: return n`.',
+            'from functools import lru_cache\n\n# Decorate fib(n) with @lru_cache\n',
+            ['Add `@lru_cache(maxsize=None)` directly above `def fib(n):`.', 'Base case: `if n < 2: return n`.', 'Recursive step: `return fib(n - 1) + fib(n - 2)`.'],
+            [/@lru_cache/, /def\s+fib\s*\(\s*n\s*\)\s*:/, /fib\s*\(\s*n\s*-\s*1\s*\)\s*\+\s*fib\s*\(\s*n\s*-\s*2\s*\)/]
+          ),
+          mkStage('Boss: Partial Function Factory',
+            'Import `partial` from `functools`. Given `def apply_tax(amount, rate): return amount * (1 + rate)`, create `apply_gst = partial(apply_tax, rate=0.18)` and return `round(apply_gst(100), 2)`.',
+            'apply_gst(100) -> 118.0',
+            'Use `partial` with keyword argument `rate=0.18`.',
+            'from functools import partial\n\ndef apply_tax(amount, rate):\n    return amount * (1 + rate)\n\n# Create apply_gst using partial\n',
+            ['Bind `rate=0.18`: `apply_gst = partial(apply_tax, rate=0.18)`.', 'Call `apply_gst(100)` and `round(..., 2)`.', 'Print or store the result.'],
+            [/apply_gst\s*=\s*partial\s*\(\s*apply_tax\s*,\s*rate\s*=\s*0\.18\s*\)/]
+          )
+        ]
+      },
+      {
+        letter: 'I',
+        title: 'Input, Type Conversion, Formatting & CLI Parsing',
+        docs: {
+          concept: 'User and CLI inputs always arrive as strings. Validate and convert them explicitly with `int()`, `float()`, and `argparse` for production CLI tools.',
+          syntax: 'import argparse\np = argparse.ArgumentParser()\np.add_argument("--env", default="dev")',
+          methods: ['int(s, base)', 'float(s)', 'argparse.ArgumentParser', 'str.isdigit()'],
+          example: 'val = " 42 "\nclean = int(val.strip())',
+          traps: '`bool("False")` is `True`! Any non-empty string is truthy; parse boolean flags explicitly.',
+          py315: '`argparse` in Python 3.14–3.15 includes colorized help output and better error suggestions.'
+        },
+        stages: [
+          mkStage('Safe Boolean String Parser',
+            'Write `parse_bool(s)` that strips and lowercases `s`: return `True` if in `{"true", "1", "yes"}`, `False` if in `{"false", "0", "no"}`, else raise `ValueError`.',
+            'parse_bool(" YES ") -> True | parse_bool("false") -> False',
+            'Never use `bool(s)` because `bool("false")` is `True`!',
+            'def parse_bool(s):\n    pass\n',
+            ['Normalize: `v = s.strip().lower()`.', 'Check membership in `{"true", "1", "yes"}` and `{"false", "0", "no"}`.', 'Else `raise ValueError("Invalid bool")`.'],
+            [/\.strip\s*\(\s*\)\.lower\s*\(\s*\)/, /raise\s+ValueError/]
+          ),
+          mkStage('Bug Hunt: bool("false") Trap',
+            'Fix the bug where `is_debug("false")` returns `True`!',
+            'is_debug("false") -> False | is_debug("true") -> True',
+            'Compare normalized string against `"true"`.',
+            'def is_debug(flag_str):\n    return bool(flag_str)\n',
+            ['`bool("false")` is `True` because `"false"` is a non-empty string!', 'Return `flag_str.strip().lower() == "true"`.', 'Simple and bug-free.'],
+            [/\.lower\s*\(\s*\)\s*==\s*["']true["']/],
+            [/bool\s*\(\s*flag_str\s*\)/]
+          ),
+          mkStage('Production: Key=Value CLI Flag Parser',
+            'Write `parse_kv(args)` that takes `["host=localhost", "port=8080"]` and returns `{"host": "localhost", "port": "8080"}`, ignoring items without `"="`.',
+            'parse_kv(["a=1", "bad", "b=2"]) -> {"a": "1", "b": "2"}',
+            'Use `.split("=", 1)` so values containing `=` don\'t break.',
+            'def parse_kv(args):\n    pass\n',
+            ['Check `if "=" in item:` before splitting.', 'Use `k, v = item.split("=", 1)`.', 'Store `res[k] = v` and return `res`.'],
+            [/split\s*\(\s*["']=["']\s*,\s*1\s*\)/, /if\s+["']=["']\s+in/]
+          ),
+          mkStage('Boss: Formatted Table Row Builder',
+            'Write `format_row(name, qty, price)` returning `f"{name:<12} | {qty:>3} | ${price:>7.2f}"`.',
+            'format_row("Mouse", 2, 19.5) -> "Mouse        |   2 | $  19.50"',
+            'Left-align name (`<12`), right-align qty (`>3`), right-align price (`>7.2f`).',
+            'def format_row(name, qty, price):\n    pass\n',
+            ['Use f-string alignment specifiers: `<12`, `>3`, `>7.2f`.', 'Return `f"{name:<12} | {qty:>3} | ${price:>7.2f}"`.', 'Verify the pipe separators and `$` sign.'],
+            [/\{name:<12\}/, /\{qty:>3\}/, /\{price:>7\.2f\}/]
+          )
+        ]
+      },
+      {
+        letter: 'J',
+        title: 'JSON, CSV & Structured Data Serialization',
+        docs: {
+          concept: 'JSON is the universal API format (`json.loads`/`json.dumps`). CSV handles tabular exports (`csv.DictReader`/`csv.DictWriter`).',
+          syntax: 'data = json.loads(raw_str)\ntext = json.dumps(data, indent=2, sort_keys=True)',
+          methods: ['json.loads()', 'json.dumps()', 'csv.DictReader', 'io.StringIO'],
+          example: 'import json\nprint(json.dumps({"ok": True}, indent=2))',
+          traps: 'Confusing `json.load()` (file) with `json.loads()` (string), or failing to handle `json.JSONDecodeError`.',
+          py315: 'Use `default=str` in `json.dumps()` when serializing `datetime` or `Decimal` objects.'
+        },
+        stages: [
+          mkStage('Safe JSON Deserializer',
+            'Import `json`. Write `safe_loads(raw)` that returns `json.loads(raw)`, or `{}` if `json.JSONDecodeError` occurs.',
+            'safe_loads(\'{"a":1}\') -> {"a":1} | safe_loads("bad") -> {}',
+            'Catch `json.JSONDecodeError` specifically.',
+            'import json\n\ndef safe_loads(raw):\n    pass\n',
+            ['Wrap `return json.loads(raw)` in `try:`.', 'Add `except json.JSONDecodeError: return {}`.', 'Always validate external JSON payloads!'],
+            [/json\.loads\s*\(\s*raw\s*\)/, /except\s+json\.JSONDecodeError/]
+          ),
+          mkStage('Bug Hunt: json.load vs json.loads',
+            'Fix the bug! `json.load(payload)` crashes because `payload` is a string, not a file.',
+            'get_id(\'{"id": 99}\') -> 99',
+            'Use `json.loads()` for strings.',
+            'import json\n\ndef get_id(payload):\n    data = json.load(payload)\n    return data["id"]\n',
+            ['`json.load` expects a file-like object with `.read()`.', 'Change `json.load(payload)` to `json.loads(payload)`.', 'Keep `return data["id"]`.'],
+            [/json\.loads\s*\(\s*payload\s*\)/],
+            [/json\.load\s*\(\s*payload\s*\)/]
+          ),
+          mkStage('Production: CSV Revenue Aggregator',
+            'Import `csv` and `io`. Write `total_revenue(csv_text)` using `csv.DictReader(io.StringIO(csv_text))` to sum `float(row["amount"])` across all rows.',
+            'total_revenue("id,amount\\n1,10.5\\n2,20.0") -> 30.5',
+            'CSV values are always strings—convert `"amount"` with `float()`.',
+            'import csv\nimport io\n\ndef total_revenue(csv_text):\n    pass\n',
+            ['Create `reader = csv.DictReader(io.StringIO(csv_text))`.', 'Sum `float(row["amount"])` for each row.', 'Return `sum(float(row["amount"]) for row in reader)`.'],
+            [/csv\.DictReader\s*\(\s*io\.StringIO/, /float\s*\(\s*row\[["']amount["']\]\s*\)/]
+          ),
+          mkStage('Boss: Deterministic JSON Signature',
+            'Write `canonical_json(obj)` that returns compact, deterministic JSON using `json.dumps(obj, sort_keys=True, separators=(",", ":"))`.',
+            'canonical_json({"b":1,"a":2}) -> \'{"a":2,"b":1}\'',
+            'Essential for webhook HMAC signature verification.',
+            'import json\n\ndef canonical_json(obj):\n    pass\n',
+            ['Pass `sort_keys=True` so key order is always identical.', 'Pass `separators=(",", ":")` to remove whitespace.', 'Return `json.dumps(obj, sort_keys=True, separators=(",", ":"))`.'],
+            [/json\.dumps\s*\(/, /sort_keys\s*=\s*True/, /separators\s*=/]
+          )
+        ]
+      },
+      {
+        letter: 'K',
+        title: 'Keyword Arguments, Positional-Only (/) & Keyword-Only (*)',
+        docs: {
+          concept: 'Python lets library authors enforce clean function signatures: parameters before `/` are positional-only, and parameters after `*` are keyword-only.',
+          syntax: 'def api(id, /, *, timeout=5, retries=3):\n    ...',
+          methods: ['/ (positional-only)', '* (keyword-only)', '**kwargs unpacking'],
+          example: 'def connect(host, /, *, port=5432, ssl=True):\n    return f"{host}:{port} ssl={ssl}"',
+          traps: 'Passing a keyword-only parameter positionally raises `TypeError`.',
+          py315: 'Use `*` before boolean flags (e.g., `*, dry_run=False`) so call sites are always self-documenting.'
+        },
+        stages: [
+          mkStage('Keyword-Only Safety Flag',
+            'Write `delete_user(user_id, *, dry_run=True)` returning `"DRY_RUN"` if `dry_run` else `f"DELETED:{user_id}"`.',
+            'delete_user(7, dry_run=False) -> "DELETED:7"',
+            'The `*` forces callers to explicitly write `dry_run=...`.',
+            'def delete_user(user_id, *, dry_run=True):\n    pass\n',
+            ['Keep `*, dry_run=True` in the signature.', 'Return `"DRY_RUN" if dry_run else f"DELETED:{user_id}"`.', 'Prevents accidental destructive calls!'],
+            [/def\s+delete_user\s*\(\s*user_id\s*,\s*\*\s*,\s*dry_run\s*=\s*True\s*\)\s*:/, /return\s+/]
+          ),
+          mkStage('Bug Hunt: Parameter Ordering Error',
+            'Fix the SyntaxError! Positional-only `/` must come BEFORE keyword-only `*`.',
+            'calc(10, 5, scale=2) -> 30',
+            'Order must be `(a, b, /, *, scale=1)`.',
+            'def calc(a, b, *, scale=1, /):\n    return (a + b) * scale\n',
+            ['`/` cannot appear after `*` in a Python function signature.', 'Move `/` before `*`: `def calc(a, b, /, *, scale=1):`.', 'Keep the return statement.'],
+            [/def\s+calc\s*\(\s*a\s*,\s*b\s*,\s*\/\s*,\s*\*\s*,\s*scale\s*=\s*1\s*\)\s*:/],
+            [/\*,\s*scale=1,\s*\//]
+          ),
+          mkStage('Production: Dict Unpacking into Keyword-Only API',
+            'Given `def send_mail(*, to, subject): return f"{to}:{subject}"` and `cfg = {"to": "a@b.com", "subject": "Hi"}`, call `send_mail(**cfg)` and store in `res`.',
+            'res == "a@b.com:Hi"',
+            'Use `**cfg` unpacking.',
+            'def send_mail(*, to, subject):\n    return f"{to}:{subject}"\n\ncfg = {"to": "a@b.com", "subject": "Hi"}\n# Unpack cfg into send_mail\n',
+            ['Use double asterisk `**cfg` to unpack dictionary keys as keyword args.', 'Write `res = send_mail(**cfg)`.', 'Clean and dynamic!'],
+            [/res\s*=\s*send_mail\s*\(\s*\*\*cfg\s*\)/]
+          ),
+          mkStage('Boss: Strict Public API Signature',
+            'Write `fetch(url, /, *, timeout=10, headers=None)` that sets `headers = headers or {}` and returns `(url, timeout, headers)`.',
+            'fetch("https://x.com", timeout=5) -> ("https://x.com", 5, {})',
+            'Enforce positional-only `url`, keyword-only `timeout`/`headers`, and safe `None` default.',
+            'def fetch(url, /, *, timeout=10, headers=None):\n    pass\n',
+            ['Avoid mutable `headers={}` default; use `headers = headers or {}` (or `if headers is None: headers = {}`).', 'Return `(url, timeout, headers)`.', 'Verify `/` and `*` placement.'],
+            [/def\s+fetch\s*\(\s*url\s*,\s*\/\s*,\s*\*\s*,\s*timeout\s*=\s*10\s*,\s*headers\s*=\s*None\s*\)\s*:/, /return\s*\(\s*url\s*,\s*timeout\s*,\s*headers\s*\)/]
+          )
+        ]
+      },
+      {
+        letter: 'L',
+        title: 'Lists, Slicing, Comprehensions & Shallow vs Deep Copy',
+        docs: {
+          concept: 'Lists are dynamic arrays. Slicing (`seq[start:stop:step]`) creates shallow copies. For nested lists, use `copy.deepcopy()` to avoid shared inner references.',
+          syntax: 'import copy\ndeep = copy.deepcopy(matrix)\nflat = [x for row in matrix for x in row]',
+          methods: ['.append()', '.extend()', 'copy.deepcopy()', 'slicing [::-1]', 'list comprehensions'],
+          example: 'evens = [x for x in range(10) if x % 2 == 0]',
+          traps: '`[[0] * 3] * 3` creates 3 references to the SAME inner list! Always use `[[0] * 3 for _ in range(3)]`.',
+          py315: 'List comprehensions are faster than equivalent `for` + `.append()` loops in CPython.'
+        },
+        stages: [
+          mkStage('Flatten 2D Matrix Comprehension',
+            'Write `flatten(matrix)` using a single list comprehension to turn `[[1, 2], [3, 4]]` into `[1, 2, 3, 4]`.',
+            'flatten([[1, 2], [3, 4]]) -> [1, 2, 3, 4]',
+            'Outer loop first, inner loop second in the comprehension.',
+            'def flatten(matrix):\n    pass\n',
+            ['Syntax: `[x for row in matrix for x in row]`', 'Return the comprehension directly.', 'Works on jagged lists too!'],
+            [/return\s*\[\s*\w+\s+for\s+\w+\s+in\s+matrix\s+for\s+\w+\s+in\s+\w+\s*\]/]
+          ),
+          mkStage('Bug Hunt: Shared Row Matrix Trap',
+            'Fix the famous bug! `grid[0][0] = 1` currently sets column 0 in ALL 3 rows because `[[0]*3]*3` shares references.',
+            'grid[0][0] = 1 -> only row 0 changes.',
+            'Use a list comprehension `[[0] * 3 for _ in range(3)]`.',
+            'grid = [[0] * 3] * 3\ngrid[0][0] = 1\n',
+            ['`[[0] * 3] * 3` repeats the same list reference 3 times!', 'Replace line 1 with `grid = [[0] * 3 for _ in range(3)]`.', 'Keep `grid[0][0] = 1`.'],
+            [/\[\s*\[0\]\s*\*\s*3\s+for\s+_\s+in\s+range\s*\(\s*3\s*\)\s*\]/],
+            [/\[\s*\[0\]\s*\*\s*3\s*\]\s*\*\s*3/]
+          ),
+          mkStage('Production: Deep Copy Nested State',
+            'Import `copy`. Write `clone_state(state)` that returns a `copy.deepcopy(state)` so nested dicts/lists cannot be mutated by callers.',
+            'c = clone_state({"a": [1]}); c["a"].append(2) -> original unchanged',
+            'Must use `copy.deepcopy`, not `.copy()`.',
+            'import copy\n\ndef clone_state(state):\n    pass\n',
+            ['Call `return copy.deepcopy(state)`.', 'Shallow `.copy()` only copies the outer container.', 'Deep copy protects nested structures.'],
+            [/copy\.deepcopy\s*\(\s*state\s*\)/]
+          ),
+          mkStage('Boss: Reverse & Deduplicate Preserving Order',
+            'Write `unique_reversed(items)` that reverses `items` via slicing `[::-1]` and removes duplicates while preserving order (hint: `dict.fromkeys()`).',
+            'unique_reversed([1, 2, 1, 3]) -> [3, 1, 2]',
+            'Do not use `set()` since sets destroy order.',
+            'def unique_reversed(items):\n    pass\n',
+            ['Reverse first with `items[::-1]`.', 'Wrap in `list(dict.fromkeys(items[::-1]))`.', 'Return the result.'],
+            [/\[::\s*-1\]/, /dict\.fromkeys\s*\(/]
+          )
+        ]
+      },
+      {
+        letter: 'M',
+        title: 'Modules, Packages & Standard Library',
+        docs: {
+          concept: 'Python comes "batteries included": `pathlib` for modern file paths, `datetime` for timezone-aware dates, `itertools` for combinatorics, and `collections` for specialized containers.',
+          syntax: 'from pathlib import Path\nfrom datetime import datetime, timezone\nnow = datetime.now(timezone.utc)',
+          methods: ['pathlib.Path', 'datetime.now(timezone.utc)', 'itertools.islice', 'collections.Counter'],
+          example: 'from pathlib import Path\np = Path("data") / "report.csv"\nprint(p.suffix)  # .csv',
+          traps: 'Using naive `datetime.utcnow()` (deprecated in Python 3.12+); always use `datetime.now(timezone.utc)`.',
+          py315: '`pathlib.Path` is preferred over `os.path.join` for readable, cross-platform path operations.'
+        },
+        stages: [
+          mkStage('Modern Pathlib Path Building',
+            'Import `Path` from `pathlib`. Write `build_log_path(folder, name)` returning `Path(folder) / f"{name}.log"`.',
+            'build_log_path("logs", "app") -> Path("logs/app.log")',
+            'Use the `/` operator on `Path`.',
+            'from pathlib import Path\n\ndef build_log_path(folder, name):\n    pass\n',
+            ['Construct `Path(folder) / f"{name}.log"`.', 'Return it directly.', 'Works on Windows, macOS, and Linux automatically.'],
+            [/Path\s*\(\s*folder\s*\)\s*\/\s*f["']\{name\}\.log["']/]
+          ),
+          mkStage('Bug Hunt: Deprecated Naive utcnow()',
+            'Fix the deprecation warning! Replace `datetime.utcnow()` with timezone-aware `datetime.now(timezone.utc)`.',
+            'Returns a timezone-aware UTC datetime.',
+            'Import `timezone` from `datetime`.',
+            'from datetime import datetime\n\ndef utc_now():\n    return datetime.utcnow()\n',
+            ['Import `timezone`: `from datetime import datetime, timezone`.', 'Replace `datetime.utcnow()` with `datetime.now(timezone.utc)`.', 'Timezone-aware datetimes prevent production bugs!'],
+            [/timezone\.utc/, /datetime\.now\s*\(\s*timezone\.utc\s*\)/],
+            [/utcnow\s*\(/]
+          ),
+          mkStage('Production: Top-K Frequency with Counter',
+            'Import `Counter` from `collections`. Write `top_errors(logs, k=2)` that returns `Counter(logs).most_common(k)`.',
+            'top_errors(["E1","E2","E1","E3","E1"], 1) -> [("E1", 3)]',
+            'Use `Counter(...).most_common(k)`.',
+            'from collections import Counter\n\ndef top_errors(logs, k=2):\n    pass\n',
+            ['Create `Counter(logs)` and call `.most_common(k)`.', 'Return the result directly.', 'O(n log k) efficiency out of the box.'],
+            [/Counter\s*\(\s*logs\s*\)\.most_common\s*\(\s*k\s*\)/]
+          ),
+          mkStage('Boss: Infinite Counter Slice with itertools',
+            'Import `islice` and `count` from `itertools`. Write `take_ids(start, n)` that returns `list(islice(count(start), n))`.',
+            'take_ids(100, 3) -> [100, 101, 102]',
+            'Never call `list(count(start))` directly—it is infinite!',
+            'from itertools import count, islice\n\ndef take_ids(start, n):\n    pass\n',
+            ['Combine `islice(count(start), n)`.', 'Wrap in `list(...)` and return.', 'Clean lazy sequence generation.'],
+            [/list\s*\(\s*islice\s*\(\s*count\s*\(\s*start\s*\)\s*,\s*n\s*\)\s*\)/]
+          )
+        ]
+      },
+      {
+        letter: 'N',
+        title: 'Numbers, Floats, Decimal Precision & Math',
+        docs: {
+          concept: 'Binary floating-point (`float`) cannot represent `0.1 + 0.2 == 0.3` exactly. For billing, ERP, and finance, always use `decimal.Decimal` initialized from strings!',
+          syntax: 'from decimal import Decimal\ntotal = Decimal("0.1") + Decimal("0.2")  # Decimal("0.3")',
+          methods: ['Decimal("0.1")', 'math.isclose()', 'divmod(a, b)', 'round()'],
+          example: 'from decimal import Decimal\nassert Decimal("0.1") + Decimal("0.2") == Decimal("0.3")',
+          traps: 'Passing a float to Decimal (`Decimal(0.1)`) inherits the float imprecision! Always pass a string: `Decimal("0.1")`.',
+          py315: 'Use underscores in large numeric literals (`1_000_000`) for instant readability.'
+        },
+        stages: [
+          mkStage('Exact Currency Addition with Decimal',
+            'Import `Decimal` from `decimal`. Write `add_money(a_str, b_str)` returning `Decimal(a_str) + Decimal(b_str)`.',
+            'add_money("0.1", "0.2") -> Decimal("0.3")',
+            'Initialize `Decimal` from strings, not floats.',
+            'from decimal import Decimal\n\ndef add_money(a_str, b_str):\n    pass\n',
+            ['Use `Decimal(a_str) + Decimal(b_str)`.', 'Return the exact Decimal sum.', 'Essential for ERP and payment systems.'],
+            [/Decimal\s*\(\s*a_str\s*\)\s*\+\s*Decimal\s*\(\s*b_str\s*\)/]
+          ),
+          mkStage('Bug Hunt: Float Equality Trap',
+            'Fix the bug! `0.1 + 0.2 == 0.3` is `False` in floating-point math. Use `math.isclose()` instead.',
+            'check_total(0.1, 0.2, 0.3) -> True',
+            'Import `math` and use `math.isclose(a + b, expected)`.',
+            'def check_total(a, b, expected):\n    return (a + b) == expected\n',
+            ['Import `math`.', 'Replace `(a + b) == expected` with `math.isclose(a + b, expected)`.', 'Never compare floats with `==`!'],
+            [/import\s+math/, /math\.isclose\s*\(/],
+            [/==\s*expected/]
+          ),
+          mkStage('Production: Quotient & Remainder with divmod',
+            'Write `split_seconds(total_secs)` using `divmod(total_secs, 60)` to return `(minutes, seconds)`.',
+            'split_seconds(125) -> (2, 5)',
+            'Use `divmod()` in a single operation.',
+            'def split_seconds(total_secs):\n    pass\n',
+            ['`divmod(a, b)` returns `(a // b, a % b)` in one step.', 'Return `divmod(total_secs, 60)`.', 'Clean and fast.'],
+            [/divmod\s*\(\s*total_secs\s*,\s*60\s*\)/]
+          ),
+          mkStage('Boss: Decimal Quantize to 2 Cents',
+            'Import `Decimal` and `ROUND_HALF_UP` from `decimal`. Write `round_currency(val_str)` returning `Decimal(val_str).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)`.',
+            'round_currency("10.005") -> Decimal("10.01")',
+            'Python\'s built-in `round()` uses banker\'s rounding; financial apps use `ROUND_HALF_UP`.',
+            'from decimal import Decimal, ROUND_HALF_UP\n\ndef round_currency(val_str):\n    pass\n',
+            ['Call `.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)` on `Decimal(val_str)`.', 'Return the quantized Decimal.', 'Zero penny-rounding discrepancies.'],
+            [/\.quantize\s*\(\s*Decimal\s*\(\s*["']0\.01["']\s*\)/, /ROUND_HALF_UP/]
+          )
+        ]
+      },
+      {
+        letter: 'O',
+        title: 'Object-Oriented Programming (Classes, Inheritance, @property)',
+        docs: {
+          concept: 'Classes encapsulate state and behavior. Prefer composition over deep inheritance, use `super().__init__()` cleanly, and expose validated attributes via `@property`.',
+          syntax: 'class Account:\n    def __init__(self, bal: float):\n        self._bal = bal\n    @property\n    def bal(self): return self._bal',
+          methods: ['__init__', 'super()', '@property', '@classmethod', '@staticmethod'],
+          example: 'class Circle:\n    def __init__(self, r): self.r = r\n    @property\n    def area(self): return 3.14159 * self.r ** 2',
+          traps: 'Defining mutable class attributes (e.g. `tags = []` directly on the class) shares them across all instances!',
+          py315: 'Use `@property` for computed or validated fields instead of Java-style `get_x()`/`set_x()`.'
+        },
+        stages: [
+          mkStage('Encapsulated Class with @property',
+            'Create class `Product` with `__init__(self, price)` storing `self._price = price` and a `@property` named `price` that returns `self._price`.',
+            'Product(99).price -> 99',
+            'Use `@property` decorator.',
+            'class Product:\n    pass\n',
+            ['Define `def __init__(self, price): self._price = price`.', 'Add `@property` above `def price(self): return self._price`.', 'Clean read-only property.'],
+            [/class\s+Product\s*:/, /def\s+__init__\s*\(\s*self\s*,\s*price\s*\)/, /@property/, /def\s+price\s*\(\s*self\s*\)/]
+          ),
+          mkStage('Bug Hunt: Shared Class Attribute Mutation',
+            'Fix the bug! `tags = []` is defined at the class level, so every `User` instance shares the same list. Move it into `__init__`.',
+            'u1 = User(); u2 = User(); u1.tags.append("vip") -> u2.tags is []',
+            'Always initialize mutable instance attributes inside `__init__`.',
+            'class User:\n    tags = []\n    def __init__(self, name):\n        self.name = name\n',
+            ['Remove `tags = []` from the class body.', 'Add `self.tags = []` inside `__init__`.', 'Now every `User` has its own independent list.'],
+            [/self\.tags\s*=\s*\[\s*\]/],
+            [/class\s+User\s*:\s*\n\s+tags\s*=\s*\[\s*\]/]
+          ),
+          mkStage('Production: Inheritance with super()',
+            'Given `class BaseTask` with `__init__(self, name)`, create subclass `TimedTask(BaseTask)` whose `__init__(self, name, timeout)` calls `super().__init__(name)` and sets `self.timeout = timeout`.',
+            't = TimedTask("sync", 30) -> t.name == "sync", t.timeout == 30',
+            'Must delegate parent initialization via `super().__init__(name)`.',
+            'class BaseTask:\n    def __init__(self, name):\n        self.name = name\n\n# Define TimedTask(BaseTask)\n',
+            ['Define `class TimedTask(BaseTask):`.', 'Inside `__init__`, call `super().__init__(name)`.', 'Set `self.timeout = timeout`.'],
+            [/class\s+TimedTask\s*\(\s*BaseTask\s*\)\s*:/, /super\s*\(\s*\)\.__init__\s*\(\s*name\s*\)/, /self\.timeout\s*=\s*timeout/]
+          ),
+          mkStage('Boss: Validated @property Setter',
+            'Add a `@price.setter` to `Item` that raises `ValueError("Negative price")` if `val < 0`, else sets `self._price = val`.',
+            'item.price = -5 -> raises ValueError',
+            'Validate inside `@price.setter`.',
+            'class Item:\n    def __init__(self, price):\n        self.price = price\n    @property\n    def price(self):\n        return self._price\n    # Add @price.setter below\n',
+            ['Use `@price.setter` above `def price(self, val):`.', 'Check `if val < 0: raise ValueError("Negative price")`.', 'Set `self._price = val`.'],
+            [/@price\.setter/, /if\s+val\s*<\s*0\s*:/, /raise\s+ValueError/]
+          )
+        ]
+      },
+      {
+        letter: 'P',
+        title: 'Pythonic Idioms, Dataclasses, Dunder Methods & PEP 8',
+        docs: {
+          concept: '`@dataclass` auto-generates `__init__`, `__repr__`, and `__eq__`. Dunder methods (`__len__`, `__repr__`) let custom objects work seamlessly with Python built-ins.',
+          syntax: 'from dataclasses import dataclass, field\n@dataclass(frozen=True)\nclass Point:\n    x: int\n    y: int',
+          methods: ['@dataclass', 'frozen=True', 'field(default_factory=list)', '__repr__', '__len__'],
+          example: '@dataclass(slots=True)\nclass Order:\n    id: int\n    items: list = field(default_factory=list)',
+          traps: 'Using `items: list = []` in a dataclass raises `ValueError`—always use `field(default_factory=list)`.',
+          py315: '`@dataclass(slots=True, frozen=True)` gives you fast, memory-efficient, immutable value objects.'
+        },
+        stages: [
+          mkStage('Immutable Value Object with @dataclass',
+            'Import `dataclass` from `dataclasses`. Create a frozen dataclass `Point` with `x: float` and `y: float`.',
+            'Point(1.0, 2.0) is immutable and hashable.',
+            'Use `@dataclass(frozen=True)`.',
+            'from dataclasses import dataclass\n\n# Define frozen dataclass Point\n',
+            ['Put `@dataclass(frozen=True)` above `class Point:`.', 'Add fields `x: float` and `y: float`.', 'Frozen dataclasses prevent accidental mutation!'],
+            [/@dataclass\s*\(\s*frozen\s*=\s*True\s*\)/, /class\s+Point\s*:/, /x\s*:\s*float/, /y\s*:\s*float/]
+          ),
+          mkStage('Bug Hunt: Dataclass Mutable Default',
+            'Fix the `ValueError` in this dataclass using `field(default_factory=list)`.',
+            'Cart() creates a fresh empty list for each instance.',
+            'Import `field` from `dataclasses`.',
+            'from dataclasses import dataclass\n\n@dataclass\nclass Cart:\n    items: list = []\n',
+            ['Import `field`: `from dataclasses import dataclass, field`.', 'Replace `= []` with `= field(default_factory=list)`.', 'Dataclasses protect you from mutable defaults!'],
+            [/field\s*\(\s*default_factory\s*=\s*list\s*\)/],
+            [/items\s*:\s*list\s*=\s*\[\s*\]/]
+          ),
+          mkStage('Production: Custom __len__ and __repr__',
+            'Create class `Batch` storing `self.items = items`. Implement `__len__(self)` returning `len(self.items)` and `__repr__(self)` returning `f"Batch({len(self.items)})"`.',
+            'len(Batch([1,2])) -> 2 | repr(Batch([1,2])) -> "Batch(2)"',
+            'Both dunder methods must take `self`.',
+            'class Batch:\n    def __init__(self, items):\n        self.items = items\n    # Add __len__ and __repr__\n',
+            ['`def __len__(self): return len(self.items)`', '`def __repr__(self): return f"Batch({len(self.items)})"`', 'Now `len(b)` and `print(b)` work natively.'],
+            [/def\s+__len__\s*\(\s*self\s*\)\s*:/, /def\s+__repr__\s*\(\s*self\s*\)\s*:/]
+          ),
+          mkStage('Boss: Slotted Dataclass with Post-Init Validation',
+            'Create `@dataclass(slots=True)` class `Invoice` with `amount: float` and `__post_init__(self)` that raises `ValueError` if `self.amount < 0`.',
+            'Invoice(-10) -> raises ValueError',
+            'Use `__post_init__` for dataclass validation.',
+            'from dataclasses import dataclass\n\n# Define Invoice with slots=True and __post_init__\n',
+            ['Decorate with `@dataclass(slots=True)`.', 'Add `def __post_init__(self):`.', 'Check `if self.amount < 0: raise ValueError("Invalid")`.'],
+            [/@dataclass\s*\(.*slots\s*=\s*True/, /def\s+__post_init__\s*\(\s*self\s*\)\s*:/, /raise\s+ValueError/]
+          )
+        ]
+      },
+      {
+        letter: 'Q',
+        title: 'Queues, Stacks, Deques & Heaps',
+        docs: {
+          concept: 'Use `collections.deque` for O(1) FIFO queues and sliding windows (`maxlen`), and `heapq` for O(log n) priority queues.',
+          syntax: 'from collections import deque\nimport heapq\nq = deque(maxlen=5)\nheapq.heappush(h, (priority, task))',
+          methods: ['deque.append()', 'deque.popleft()', 'deque(maxlen=k)', 'heapq.heappush/heappop'],
+          example: 'from collections import deque\nrecent = deque(maxlen=3)\nfor i in range(5): recent.append(i)  # deque([2, 3, 4])',
+          traps: 'Using `list.pop(0)` as a queue is O(n) slow because every remaining element shifts left.',
+          py315: '`heapq.nsmallest` and `heapq.nlargest` are ideal for top-K queries without sorting the whole dataset.'
+        },
+        stages: [
+          mkStage('O(1) FIFO Queue with deque',
+            'Import `deque` from `collections`. Write `process_next(jobs)` that converts `jobs` to a `deque`, removes the first job with `.popleft()`, and returns `(job, list(q))`.',
+            'process_next(["a", "b", "c"]) -> ("a", ["b", "c"])',
+            'Use `.popleft()`, not `.pop(0)`.',
+            'from collections import deque\n\ndef process_next(jobs):\n    pass\n',
+            ['Create `q = deque(jobs)`.', 'Pop first: `first = q.popleft()`.', 'Return `(first, list(q))`.'],
+            [/deque\s*\(\s*jobs\s*\)/, /\.popleft\s*\(\s*\)/]
+          ),
+          mkStage('Bug Hunt: O(n) List Queue Anti-Pattern',
+            'Refactor this slow `list.pop(0)` queue to use `collections.deque` and `.popleft()`.',
+            'drain([1, 2, 3]) -> [1, 2, 3]',
+            'Eliminate `.pop(0)`.',
+            'def drain(items):\n    q = list(items)\n    out = []\n    while q:\n        out.append(q.pop(0))\n    return out\n',
+            ['Import `deque` from `collections`.', 'Replace `q = list(items)` with `q = deque(items)`.', 'Replace `q.pop(0)` with `q.popleft()`.'],
+            [/from\s+collections\s+import\s+deque/, /deque\s*\(\s*items\s*\)/, /\.popleft\s*\(\s*\)/],
+            [/\.pop\s*\(\s*0\s*\)/]
+          ),
+          mkStage('Production: Sliding Window with maxlen',
+            'Write `last_n(stream, n)` using `deque(stream, maxlen=n)` and return `list(...)` of the last `n` elements in O(n) time and O(n) space.',
+            'last_n([10, 20, 30, 40, 50], 2) -> [40, 50]',
+            'Use `deque(..., maxlen=n)`.',
+            'from collections import deque\n\ndef last_n(stream, n):\n    pass\n',
+            ['`deque(stream, maxlen=n)` automatically discards older items!', 'Wrap in `list(deque(stream, maxlen=n))`.', 'Return it directly.'],
+            [/deque\s*\(\s*stream\s*,\s*maxlen\s*=\s*n\s*\)/]
+          ),
+          mkStage('Boss: Priority Queue with heapq',
+            'Import `heapq`. Write `next_urgent(tasks)` where `tasks` is a list of `(priority, name)` tuples. Use `heapq.heapify(tasks)` and return `heapq.heappop(tasks)[1]`.',
+            'next_urgent([(3,"low"), (1,"critical"), (2,"med")]) -> "critical"',
+            'Lower priority number = more urgent.',
+            'import heapq\n\ndef next_urgent(tasks):\n    pass\n',
+            ['Call `heapq.heapify(tasks)`.', 'Return `heapq.heappop(tasks)[1]`.', 'Min-heap always pops the smallest priority first.'],
+            [/heapq\.heapify\s*\(\s*tasks\s*\)/, /heapq\.heappop\s*\(\s*tasks\s*\)/]
+          )
+        ]
+      },
+      {
+        letter: 'R',
+        title: 'Regular Expressions (re), Pattern Matching & Extraction',
+        docs: {
+          concept: 'The `re` module extracts, validates, and transforms text patterns. Always use raw strings (`r"..."`) so backslashes are not interpreted by Python first.',
+          syntax: 'import re\nids = re.findall(r"INV-\\d+", text)\nclean = re.sub(r"\\s+", " ", text)',
+          methods: ['re.search()', 're.findall()', 're.sub()', 're.compile()', 're.fullmatch()'],
+          example: 'import re\nm = re.search(r"(\\d+)-(\\w+)", "ID: 42-OK")\nprint(m.groups())  # (\'42\', \'OK\')',
+          traps: '`re.match()` only checks the START of the string; use `re.search()` to match anywhere or `re.fullmatch()` for exact validation.',
+          py315: 'Pre-compile hot patterns with `re.compile()` when running inside loops.'
+        },
+        stages: [
+          mkStage('Extract Invoice IDs with re.findall',
+            'Import `re`. Write `extract_invoices(text)` returning all matches of `r"INV-\\d+"` in `text`.',
+            'extract_invoices("Paid INV-101 and INV-204") -> ["INV-101", "INV-204"]',
+            'Use raw string `r"INV-\\d+"`.',
+            'import re\n\ndef extract_invoices(text):\n    pass\n',
+            ['Call `re.findall(r"INV-\\d+", text)`.', 'Return the list of matches.', 'Raw string `r"..."` keeps `\\d` intact.'],
+            [/re\.findall\s*\(\s*r["']INV-\\d\+["']\s*,\s*text\s*\)/]
+          ),
+          mkStage('Bug Hunt: re.match vs re.search',
+            'Fix the bug! `has_error("Status: ERROR 500")` returns `False` because `re.match()` only checks index 0.',
+            'has_error("Status: ERROR 500") -> True',
+            'Use `re.search()` instead of `re.match()`.',
+            'import re\n\ndef has_error(log):\n    return bool(re.match(r"ERROR", log))\n',
+            ['`re.match` anchors to the start of the string.', 'Change `re.match` to `re.search`.', 'Now it finds `ERROR` anywhere in `log`.'],
+            [/re\.search\s*\(/],
+            [/re\.match\s*\(/]
+          ),
+          mkStage('Production: Redact Sensitive Digits with re.sub',
+            'Import `re`. Write `mask_digits(text)` using `re.sub(r"\\d", "*", text)` to replace every digit with `*`.',
+            'mask_digits("Card 4242") -> "Card ****"',
+            'Use `re.sub`.',
+            'import re\n\ndef mask_digits(text):\n    pass\n',
+            ['Use `re.sub(r"\\d", "*", text)`.', 'Return the masked string.', 'Great for PII log scrubbing.'],
+            [/re\.sub\s*\(\s*r["']\\d["']\s*,\s*["']\*["']\s*,\s*text\s*\)/]
+          ),
+          mkStage('Boss: Exact Validation with re.fullmatch',
+            'Import `re`. Write `is_valid_gst_code(code)` that returns `True` only if the ENTIRE string matches 2 digits followed by 5 uppercase letters (`r"\\d{2}[A-Z]{5}"`) using `re.fullmatch()`.',
+            'is_valid_gst_code("27ABCDE") -> True | "27ABCDE99" -> False',
+            'Use `re.fullmatch` so trailing junk fails.',
+            'import re\n\ndef is_valid_gst_code(code):\n    pass\n',
+            ['Use `bool(re.fullmatch(r"\\d{2}[A-Z]{5}", code))`.', '`fullmatch` ensures no extra characters before or after.', 'Return the boolean.'],
+            [/re\.fullmatch\s*\(\s*r["']\\d\{2\}\[A-Z\]\{5\}["']\s*,\s*code\s*\)/]
+          )
+        ]
+      },
+      {
+        letter: 'S',
+        title: 'Sets, Set Algebra & Tuples (Immutability)',
+        docs: {
+          concept: 'Sets provide O(1) membership tests and mathematical set algebra (`|` union, `&` intersection, `-` difference, `^` symmetric difference). Tuples are immutable, hashable records.',
+          syntax: 'missing = expected_ids - actual_ids\ncommon = set_a & set_b\nsingle_tuple = (42,)',
+          methods: ['set()', 'a & b', 'a - b', 'a | b', 'collections.namedtuple'],
+          example: 'erp = {"INV1", "INV2"}\nbank = {"INV2", "INV3"}\nprint("Unpaid:", erp - bank)',
+          traps: '`(42)` is an `int`, NOT a tuple—a 1-element tuple requires a trailing comma: `(42,)`. Also `{}` is an empty `dict`, not a `set`.',
+          py315: 'Use `frozenset` when you need a hashable set (e.g., as a dictionary key).'
+        },
+        stages: [
+          mkStage('ERP Reconciliation with Set Difference',
+            'Write `unpaid_invoices(billed, paid)` that converts both lists to sets and returns `set(billed) - set(paid)`.',
+            'unpaid_invoices(["A","B","C"], ["B"]) -> {"A", "C"}',
+            'O(n) set difference instead of O(n²) nested loops.',
+            'def unpaid_invoices(billed, paid):\n    pass\n',
+            ['Convert both with `set(billed) - set(paid)`.', 'Return the resulting set.', 'Lightning fast even for 100,000 invoices!'],
+            [/set\s*\(\s*billed\s*\)\s*-\s*set\s*\(\s*paid\s*\)/]
+          ),
+          mkStage('Bug Hunt: Empty Set & Single Tuple Traps',
+            'Fix BOTH bugs:\n1. `seen = {}` creates a `dict`, so `.add()` crashes.\n2. `single = ("ok")` is a `str`, not a 1-item tuple.',
+            'seen is a set containing "ok"; single is ("ok",)',
+            'Use `set()` and trailing comma `("ok",)`.',
+            'seen = {}\nseen.add("ok")\nsingle = ("ok")\n',
+            ['Replace `seen = {}` with `seen = set()`.', 'Replace `single = ("ok")` with `single = ("ok",)`.', 'Trailing comma makes a 1-element tuple!'],
+            [/seen\s*=\s*set\s*\(\s*\)/, /single\s*=\s*\(\s*["']ok["']\s*,\s*\)/],
+            [/seen\s*=\s*\{\s*\}/]
+          ),
+          mkStage('Production: Common & Symmetric Diff',
+            'Write `diff_tags(old, new)` returning a tuple `(added, removed)` where `added = set(new) - set(old)` and `removed = set(old) - set(new)`.',
+            'diff_tags(["a","b"], ["b","c"]) -> ({"c"}, {"a"})',
+            'Return `(added, removed)`.',
+            'def diff_tags(old, new):\n    pass\n',
+            ['Compute `s_old, s_new = set(old), set(new)`.', 'Return `(s_new - s_old, s_old - s_new)`.', 'Ideal for audit logs and sync engines.'],
+            [/set\s*\(\s*new\s*\)/, /set\s*\(\s*old\s*\)/, /-/]
+          ),
+          mkStage('Boss: NamedTuple Immutable Record',
+            'Import `NamedTuple` from `typing`. Define `class Metric(NamedTuple):` with `name: str` and `value: float`. Return `Metric("cpu", 72.5)`.',
+            'm = Metric("cpu", 72.5) -> m.name == "cpu", m[1] == 72.5',
+            'Typed `NamedTuple` gives attribute access + tuple unpacking.',
+            'from typing import NamedTuple\n\n# Define typed Metric(NamedTuple)\n',
+            ['`class Metric(NamedTuple):` with `name: str` and `value: float`.', 'Instantiate `Metric("cpu", 72.5)`.', 'Immutable, lightweight, and typed!'],
+            [/class\s+Metric\s*\(\s*NamedTuple\s*\)\s*:/, /name\s*:\s*str/, /value\s*:\s*float/]
+          )
+        ]
+      },
+      {
+        letter: 'T',
+        title: 'Testing, Assertions, Edge Cases & Debugging',
+        docs: {
+          concept: 'Write automated tests covering normal cases, boundaries (0, empty, None), and error paths. Use `assert` in pytest/tests and `unittest.TestCase` in the standard library.',
+          syntax: 'assert calc(2, 3) == 5, "Expected 5"\n# Never: assert(cond, "msg")',
+          methods: ['assert', 'unittest.TestCase', 'assertRaises', 'breakpoint()'],
+          example: 'def test_empty():\n    assert sum([]) == 0',
+          traps: 'Writing `assert(cond, "msg")` with parentheses creates a 2-tuple which is ALWAYS truthy—the assertion never fails!',
+          py315: 'Use `pytest` or `unittest` with parametrized edge cases (empty, negative, None, max).'
+        },
+        stages: [
+          mkStage('Boundary Assertion Suite',
+            'Given `def clamp(x, lo, hi): return max(lo, min(x, hi))`, write 3 `assert` statements testing: inside range `clamp(5, 0, 10) == 5`, below `clamp(-2, 0, 10) == 0`, and above `clamp(99, 0, 10) == 10`.',
+            'All 3 assertions pass silently.',
+            'No parentheses around `assert` conditions.',
+            'def clamp(x, lo, hi):\n    return max(lo, min(x, hi))\n\n# Write 3 boundary assertions\n',
+            ['`assert clamp(5, 0, 10) == 5`', '`assert clamp(-2, 0, 10) == 0`', '`assert clamp(99, 0, 10) == 10`'],
+            [/assert\s+clamp\s*\(\s*5\s*,\s*0\s*,\s*10\s*\)\s*==\s*5/, /assert\s+clamp\s*\(\s*-2\s*,\s*0\s*,\s*10\s*\)\s*==\s*0/, /assert\s+clamp\s*\(\s*99\s*,\s*0\s*,\s*10\s*\)\s*==\s*10/]
+          ),
+          mkStage('Bug Hunt: Tuple-Always-True Assert',
+            'Fix the silent bug! `assert(x > 0, "must be positive")` NEVER fails even when `x = -5`.',
+            'Raises AssertionError when x <= 0.',
+            'Remove the outer parentheses around `assert`.',
+            'def check_positive(x):\n    assert(x > 0, "must be positive")\n',
+            ['`assert(...)` passes a non-empty tuple to `assert`, which is always True!', 'Change to `assert x > 0, "must be positive"`.', 'Python even emits a SyntaxWarning for this!'],
+            [/assert\s+x\s*>\s*0\s*,\s*["']must be positive["']/],
+            [/assert\s*\(/]
+          ),
+          mkStage('Production: unittest.TestCase with assertRaises',
+            'Import `unittest`. Create `class TestMath(unittest.TestCase):` with `def test_div_zero(self):` using `with self.assertRaises(ZeroDivisionError): 1 / 0`.',
+            'Verifies ZeroDivisionError is raised.',
+            'Use `with self.assertRaises(ZeroDivisionError):`.',
+            'import unittest\n\n# Write TestMath(unittest.TestCase)\n',
+            ['Inherit from `unittest.TestCase`.', 'Define `def test_div_zero(self):`.', 'Use `with self.assertRaises(ZeroDivisionError):` context manager.'],
+            [/class\s+TestMath\s*\(\s*unittest\.TestCase\s*\)\s*:/, /with\s+self\.assertRaises\s*\(\s*ZeroDivisionError\s*\)\s*:/]
+          ),
+          mkStage('Boss: Defensive Input Validator',
+            'Write `normalize_email(email)` that raises `ValueError` if `not isinstance(email, str)` or `"@"` not in `email`, else returns `email.strip().lower()`. Then add 2 `assert` checks.',
+            'normalize_email("  A@B.COM ") -> "a@b.com"',
+            'Guard type AND format before normalizing.',
+            'def normalize_email(email):\n    pass\n',
+            ['Check `if not isinstance(email, str) or "@" not in email: raise ValueError("Invalid email")`.', 'Return `email.strip().lower()`.', 'Add `assert normalize_email(" A@B.COM ") == "a@b.com"`.'],
+            [/isinstance\s*\(\s*email\s*,\s*str\s*\)/, /raise\s+ValueError/, /\.strip\s*\(\s*\)\.lower\s*\(\s*\)/, /assert\s+/]
+          )
+        ]
+      },
+      {
+        letter: 'U',
+        title: 'Unicode, Strings, Encoding/Decoding & Text Manipulation',
+        docs: {
+          concept: 'Python 3 strings (`str`) are Unicode text; `bytes` are raw octets. Convert between them explicitly via `.encode("utf-8")` and `.decode("utf-8")`.',
+          syntax: 'raw_bytes = "नमस्ते".encode("utf-8")\ntext = raw_bytes.decode("utf-8")',
+          methods: ['.encode("utf-8")', '.decode("utf-8")', '"".join()', '.removeprefix()', '.removesuffix()'],
+          example: 'slug = "api_v1_users".removeprefix("api_")  # "v1_users"',
+          traps: 'Using `.lstrip("api_")` strips individual characters (`a`, `p`, `i`, `_`), NOT the prefix! Use `.removeprefix()`.',
+          py315: 'Always specify `encoding="utf-8"` when reading/writing files or decoding network bytes.'
+        },
+        stages: [
+          mkStage('UTF-8 Round-Trip Encode/Decode',
+            'Write `utf8_byte_len(text)` that encodes `text` to UTF-8 bytes and returns `len(text.encode("utf-8"))`.',
+            'utf8_byte_len("₹100") -> 6 (₹ is 3 bytes in UTF-8)',
+            'Use `.encode("utf-8")`.',
+            'def utf8_byte_len(text):\n    pass\n',
+            ['Call `text.encode("utf-8")`.', 'Return `len(text.encode("utf-8"))`.', 'Character length != byte length for Unicode!'],
+            [/len\s*\(\s*text\.encode\s*\(\s*["']utf-8["']\s*\)\s*\)/]
+          ),
+          mkStage('Bug Hunt: lstrip() vs removeprefix()',
+            'Fix the bug! `"test_tree".lstrip("test_")` wrongly returns `"ree"` because `lstrip` strips the `"t"` in `"tree"`. Use `.removeprefix("test_")`.',
+            'clean_name("test_tree") -> "tree"',
+            'Always use `.removeprefix()` for exact prefix removal.',
+            'def clean_name(s):\n    return s.lstrip("test_")\n',
+            ['`lstrip` treats its argument as a SET of characters to strip.', 'Replace `.lstrip("test_")` with `.removeprefix("test_")`.', 'Now `"test_tree"` becomes `"tree"`.'],
+            [/\.removeprefix\s*\(\s*["']test_["']\s*\)/],
+            [/\.lstrip\s*\(/]
+          ),
+          mkStage('Production: O(n) String Join Builder',
+            'Write `build_csv_line(values)` that converts each item to `str` and joins them with `","` using `",".join(...)` in O(n) time.',
+            'build_csv_line([1, "ok", 3.5]) -> "1,ok,3.5"',
+            'Do not concatenate strings with `+=` inside a loop.',
+            'def build_csv_line(values):\n    pass\n',
+            ['Use `",".join(str(v) for v in values)`.', 'Return the joined string.', 'O(n) instead of O(n²) string concatenation.'],
+            [/["'],["']\.join\s*\(/],
+            [/\+=.*,/]
+          ),
+          mkStage('Boss: Safe Bytes Decoder',
+            'Write `safe_decode(raw_bytes)` that decodes `raw_bytes` as UTF-8 with `errors="replace"` so corrupted bytes never crash the server.',
+            'safe_decode(b"ok\\xff") -> "ok\\ufffd"',
+            'Pass `errors="replace"` to `.decode()`.',
+            'def safe_decode(raw_bytes):\n    pass\n',
+            ['Call `raw_bytes.decode("utf-8", errors="replace")`.', 'Return the decoded string.', 'Bulletproof against malformed external payloads.'],
+            [/\.decode\s*\(\s*["']utf-8["']\s*,\s*errors\s*=\s*["']replace["']\s*\)/]
+          )
+        ]
+      },
+      {
+        letter: 'V',
+        title: 'Virtual Environments, Packaging & Modern Typing',
+        docs: {
+          concept: 'Modern Python (3.10–3.15) uses `X | Y` for unions, built-in generics (`list[str]`, `dict[str, int]`), and `Protocol` for structural subtyping (duck typing with type safety).',
+          syntax: 'from typing import Protocol\ndef find(id: int) -> dict[str, str] | None: ...',
+          methods: ['list[int]', 'str | None', 'Protocol', 'TypedDict', 'pyproject.toml'],
+          example: 'class Notifier(Protocol):\n    def send(self, msg: str) -> None: ...',
+          traps: 'Using outdated `List`, `Dict`, `Optional` from `typing` when Python 3.10+ supports `list[...]`, `dict[...]`, and `T | None` natively.',
+          py315: 'Use `pyproject.toml` + `uv` or `python -m venv` for reproducible builds.'
+        },
+        stages: [
+          mkStage('Modern Union Type Hints (T | None)',
+            'Write a fully typed function `find_user(users: dict[int, str], uid: int) -> str | None:` returning `users.get(uid)`.',
+            'Uses built-in `dict[int, str]` and `str | None`.',
+            'Use `|` union syntax.',
+            'def find_user(users: dict[int, str], uid: int) -> str | None:\n    pass\n',
+            ['Return `users.get(uid)`.', 'Keep the modern `dict[int, str]` and `str | None` annotations.', 'Clean Python 3.10–3.15 style.'],
+            [/dict\[int\s*,\s*str\]/, /->\s*str\s*\|\s*None/, /users\.get\s*\(\s*uid\s*\)/]
+          ),
+          mkStage('Bug Hunt: Legacy typing.List/Optional',
+            'Modernize this legacy Python 3.8 signature to Python 3.15 style using `list[str]` and `str | None`.',
+            'def first_item(items: list[str]) -> str | None:',
+            'Remove `from typing import List, Optional`.',
+            'from typing import List, Optional\n\ndef first_item(items: List[str]) -> Optional[str]:\n    return items[0] if items else None\n',
+            ['Remove the `from typing import ...` line.', 'Replace `List[str]` with `list[str]` and `Optional[str]` with `str | None`.', 'Keep the return expression.'],
+            [/items\s*:\s*list\[str\]/, /->\s*str\s*\|\s*None/],
+            [/Optional\[/, /List\[/]
+          ),
+          mkStage('Production: Structural Typing with Protocol',
+            'Import `Protocol` from `typing`. Define `class Storage(Protocol):` with method signature `def save(self, key: str, data: bytes) -> None: ...`.',
+            'Any class with a matching `save()` satisfies `Storage` without inheritance.',
+            'Use `Protocol` and `...` body.',
+            'from typing import Protocol\n\n# Define Storage Protocol\n',
+            ['`class Storage(Protocol):`', 'Add `def save(self, key: str, data: bytes) -> None: ...`', 'Enables clean dependency injection and easy mocking!'],
+            [/class\s+Storage\s*\(\s*Protocol\s*\)\s*:/, /def\s+save\s*\(\s*self\s*,\s*key\s*:\s*str\s*,\s*data\s*:\s*bytes\s*\)\s*->\s*None\s*:/]
+          ),
+          mkStage('Boss: TypedDict for API Schema',
+            'Import `TypedDict` from `typing`. Define `class WebhookEvent(TypedDict):` with `id: str` and `amount: float`, then create a sample `evt: WebhookEvent = {"id": "e1", "amount": 99.0}`.',
+            'Type-checked dictionary payload.',
+            'Inherit from `TypedDict`.',
+            'from typing import TypedDict\n\n# Define WebhookEvent TypedDict\n',
+            ['`class WebhookEvent(TypedDict):` with `id: str` and `amount: float`.', 'Assign `evt: WebhookEvent = {"id": "e1", "amount": 99.0}`.', 'Great for typing JSON payloads without runtime overhead.'],
+            [/class\s+WebhookEvent\s*\(\s*TypedDict\s*\)\s*:/, /id\s*:\s*str/, /amount\s*:\s*float/]
+          )
+        ]
+      },
+      {
+        letter: 'W',
+        title: 'With Statements, File I/O & Custom Context Managers',
+        docs: {
+          concept: 'Context managers (`with`) guarantee resource cleanup even if exceptions occur. Build custom ones via `__enter__`/`__exit__` or `@contextlib.contextmanager`.',
+          syntax: 'from contextlib import contextmanager\n@contextmanager\ndef managed():\n    setup()\n    try: yield\n    finally: teardown()',
+          methods: ['with open(..., encoding="utf-8")', '__enter__ / __exit__', '@contextmanager'],
+          example: 'with open("app.log", "a", encoding="utf-8") as f:\n    f.write("started\\n")',
+          traps: 'Forgetting `try...finally` around `yield` in `@contextmanager` skips cleanup when an error happens inside the `with` block!',
+          py315: 'Python 3.10+ supports parenthesized multi-line `with (open(a) as f1, open(b) as f2):`.'
+        },
+        stages: [
+          mkStage('Safe UTF-8 File Writer',
+            'Write `write_lines(path, lines)` using `with open(path, "w", encoding="utf-8") as f:` to write each line followed by `"\\n"`.',
+            'Creates file safely with UTF-8 encoding and auto-closes.',
+            'Always pass `encoding="utf-8"`.',
+            'def write_lines(path, lines):\n    pass\n',
+            ['Use `with open(path, "w", encoding="utf-8") as f:`.', 'Loop `for line in lines: f.write(f"{line}\\n")`.', 'Auto-closes even on error.'],
+            [/with\s+open\s*\(\s*path\s*,\s*["']w["']\s*,\s*encoding\s*=\s*["']utf-8["']\s*\)\s+as\s+f\s*:/, /f\.write\s*\(/]
+          ),
+          mkStage('Bug Hunt: Leaked File Handle',
+            'Fix this resource leak! If `process()` raises an exception, `f.close()` is never reached. Refactor to use `with open(...)`.',
+            'File is always closed cleanly.',
+            'Remove manual `f.close()` and use `with`.',
+            'def read_first(path):\n    f = open(path, "r", encoding="utf-8")\n    line = f.readline()\n    f.close()\n    return line\n',
+            ['Wrap `open(...)` in `with open(path, "r", encoding="utf-8") as f:`.', 'Return `f.readline()` inside the `with` block.', 'Remove `f.close()`.'],
+            [/with\s+open\s*\(\s*path\s*,/, /return\s+f\.readline\s*\(\s*\)/],
+            [/f\.close\s*\(\s*\)/]
+          ),
+          mkStage('Production: Custom @contextmanager with try/finally',
+            'Import `contextmanager` from `contextlib`. Write `@contextmanager def log_step(log, name):` that appends `f"START:{name}"`, yields inside `try:`, and appends `f"END:{name}"` in `finally:`.',
+            'Guarantees END is logged even if body raises.',
+            'Must wrap `yield` in `try: ... finally:`.',
+            'from contextlib import contextmanager\n\n# Write @contextmanager log_step\n',
+            ['Decorate with `@contextmanager`.', 'Append START, then `try: yield` then `finally: log.append(f"END:{name}")`.', 'Bulletproof cleanup!'],
+            [/@contextmanager/, /try\s*:\s*\n\s+yield/, /finally\s*:/]
+          ),
+          mkStage('Boss: Class-Based Context Manager (__enter__/__exit__)',
+            'Create class `SuppressKeyError` with `__enter__(self)` returning `self` and `__exit__(self, exc_type, exc_val, tb)` returning `exc_type is KeyError`.',
+            'Suppresses KeyError inside `with SuppressKeyError():` while letting other errors propagate.',
+            'Returning `True` from `__exit__` suppresses the exception.',
+            'class SuppressKeyError:\n    pass\n',
+            ['`def __enter__(self): return self`', '`def __exit__(self, exc_type, exc_val, tb): return exc_type is KeyError`', 'Clean low-level context manager mastery!'],
+            [/def\s+__enter__\s*\(\s*self\s*\)\s*:/, /def\s+__exit__\s*\(\s*self\s*,/, /exc_type\s+is\s+KeyError/]
+          )
+        ]
+      },
+      {
+        letter: 'X',
+        title: 'XML/API Payloads, HTTP Handling & Data Validation',
+        docs: {
+          concept: 'Production Python apps parse XML (`xml.etree.ElementTree`), call HTTP APIs with timeouts and status checks, and validate payloads strictly before processing.',
+          syntax: 'import xml.etree.ElementTree as ET\nroot = ET.fromstring(xml_str)\nval = root.findtext("price")',
+          methods: ['ET.fromstring()', 'root.findtext()', 'urllib.request', 'status validation'],
+          example: 'import xml.etree.ElementTree as ET\nr = ET.fromstring("<item><id>7</id></item>")\nprint(r.findtext("id"))  # "7"',
+          traps: 'Calling HTTP endpoints without a `timeout` can hang a worker forever! Always pass `timeout=...`.',
+          py315: 'Validate external API payloads at the boundary (required keys + types) before passing them deeper into business logic.'
+        },
+        stages: [
+          mkStage('Parse XML Tag with ElementTree',
+            'Import `xml.etree.ElementTree as ET`. Write `get_order_id(xml_str)` returning `ET.fromstring(xml_str).findtext("id")`.',
+            'get_order_id("<order><id>55</id></order>") -> "55"',
+            'Use `ET.fromstring()` and `.findtext("id")`.',
+            'import xml.etree.ElementTree as ET\n\ndef get_order_id(xml_str):\n    pass\n',
+            ['Parse with `root = ET.fromstring(xml_str)`.', 'Return `root.findtext("id")`.', 'Built into Python\'s standard library!'],
+            [/ET\.fromstring\s*\(\s*xml_str\s*\)/, /\.findtext\s*\(\s*["']id["']\s*\)/]
+          ),
+          mkStage('Bug Hunt: Missing HTTP Timeout',
+            'Fix this production hazard! Add `timeout=5` to `urlopen()` so a slow server cannot hang your script forever.',
+            'fetch_status(url) enforces a 5-second timeout.',
+            'Always set explicit timeouts on network calls.',
+            'from urllib.request import urlopen\n\ndef fetch_status(url):\n    with urlopen(url) as resp:\n        return resp.status\n',
+            ['Pass `timeout=5` to `urlopen(url, timeout=5)`.', 'Keep the `with` context manager.', 'Never make unbounded network calls in production.'],
+            [/urlopen\s*\(\s*url\s*,\s*timeout\s*=\s*5\s*\)/]
+          ),
+          mkStage('Production: Strict API Payload Validator',
+            'Write `validate_webhook(payload)` that checks `required = {"event", "id", "timestamp"}`. If `missing := required - payload.keys()`, raise `ValueError(f"Missing: {missing}")`, else return `True`.',
+            'validate_webhook({"event":"ok"}) -> raises ValueError',
+            'Use set difference against `payload.keys()`.',
+            'def validate_webhook(payload):\n    pass\n',
+            ['Define `required = {"event", "id", "timestamp"}`.', 'Check `missing = required - payload.keys()`.', 'If `missing`, `raise ValueError(...)`, else `return True`.'],
+            [/required\s*=\s*\{/, /payload\.keys\s*\(\s*\)/, /raise\s+ValueError/]
+          ),
+          mkStage('Boss: Safe Nested JSON Extractor',
+            'Write `dig(data, *keys, default=None)` that safely traverses nested dicts (e.g., `dig(d, "a", "b", "c")`), returning `default` if any key is missing or a level is not a `dict`.',
+            'dig({"a":{"b":9}}, "a", "b") -> 9 | dig({"a":1}, "a", "b") -> None',
+            'Check `isinstance(cur, dict)` at each step.',
+            'def dig(data, *keys, default=None):\n    pass\n',
+            ['Start `cur = data` and loop `for k in keys:`.', 'If `not isinstance(cur, dict) or k not in cur: return default`.', 'Update `cur = cur[k]` and return `cur` at the end.'],
+            [/for\s+\w+\s+in\s+keys\s*:/, /isinstance\s*\(\s*\w+\s*,\s*dict\s*\)/, /return\s+default/]
+          )
+        ]
+      },
+      {
+        letter: 'Y',
+        title: 'Yield From, Coroutines & Asyncio (async/await)',
+        docs: {
+          concept: '`asyncio` enables high-concurrency I/O (APIs, databases, AI calls) on a single thread using `async def`, `await`, `asyncio.gather()`, and `asyncio.wait_for()` timeouts.',
+          syntax: 'import asyncio\nasync def run():\n    a, b = await asyncio.gather(task1(), task2())',
+          methods: ['async def', 'await', 'asyncio.gather()', 'asyncio.wait_for()', 'yield from'],
+          example: 'async def fetch_all(urls):\n    return await asyncio.gather(*(fetch(u) for u in urls))',
+          traps: 'Calling `time.sleep()` inside an `async def` blocks the ENTIRE event loop! Always use `await asyncio.sleep()`.',
+          py315: '`asyncio.TaskGroup()` (Python 3.11+) provides structured concurrency with automatic cancellation on errors.'
+        },
+        stages: [
+          mkStage('Delegate Sub-Generator with yield from',
+            'Write `chain_two(a, b)` using `yield from a` and `yield from b` to lazily stream both iterables.',
+            'list(chain_two([1, 2], [3, 4])) -> [1, 2, 3, 4]',
+            'Use `yield from`.',
+            'def chain_two(a, b):\n    pass\n',
+            ['Write `yield from a` on line 1.', 'Write `yield from b` on line 2.', 'Clean generator delegation!'],
+            [/yield\s+from\s+a/, /yield\s+from\s+b/]
+          ),
+          mkStage('Bug Hunt: Blocking time.sleep in Async',
+            'Fix the event-loop blocker! Replace `time.sleep(1)` with `await asyncio.sleep(1)`.',
+            'Non-blocking async delay.',
+            'Never use `time.sleep` inside `async def`.',
+            'import time\nimport asyncio\n\nasync def poll():\n    time.sleep(1)\n    return "OK"\n',
+            ['`time.sleep(1)` freezes every other coroutine!', 'Replace `time.sleep(1)` with `await asyncio.sleep(1)`.', 'Keep `return "OK"`.'],
+            [/await\s+asyncio\.sleep\s*\(\s*1\s*\)/],
+            [/time\.sleep\s*\(/]
+          ),
+          mkStage('Production: Concurrent Batch with asyncio.gather',
+            'Import `asyncio`. Write `async def fetch_both(coro1, coro2):` that runs both concurrently with `await asyncio.gather(coro1, coro2)` and returns the result.',
+            'Runs both tasks in parallel instead of sequentially.',
+            'Use `await asyncio.gather(coro1, coro2)`.',
+            'import asyncio\n\nasync def fetch_both(coro1, coro2):\n    pass\n',
+            ['Return `await asyncio.gather(coro1, coro2)`.', 'Both coroutines execute concurrently on the event loop.', 'Massive speedup for AI & API workflows!'],
+            [/async\s+def\s+fetch_both/, /await\s+asyncio\.gather\s*\(\s*coro1\s*,\s*coro2\s*\)/]
+          ),
+          mkStage('Boss: Async Timeout Guard with wait_for',
+            'Import `asyncio`. Write `async def with_timeout(coro, sec=2.0):` that awaits `asyncio.wait_for(coro, timeout=sec)`, catches `TimeoutError`, and returns `"TIMEOUT"`.',
+            'Prevents hung async calls.',
+            'Catch `TimeoutError` (or `asyncio.TimeoutError`).',
+            'import asyncio\n\nasync def with_timeout(coro, sec=2.0):\n    pass\n',
+            ['Wrap `return await asyncio.wait_for(coro, timeout=sec)` in `try:`.', 'Catch `TimeoutError` and `return "TIMEOUT"`.', 'Essential for resilient AI agent calls.'],
+            [/await\s+asyncio\.wait_for\s*\(\s*coro\s*,\s*timeout\s*=\s*sec\s*\)/, /except\s+(asyncio\.)?TimeoutError/]
+          )
+        ]
+      },
+      {
+        letter: 'Z',
+        title: 'Zip, Enumerate, Decorators (@wraps) & Mastery Capstone',
+        docs: {
+          concept: '`zip(..., strict=True)` catches mismatched lengths, `enumerate(..., start=1)` avoids manual index counters, and `@functools.wraps(fn)` preserves function metadata in decorators.',
+          syntax: 'from functools import wraps\ndef trace(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs)\n    return wrapper',
+          methods: ['zip(..., strict=True)', 'enumerate(..., start=1)', '@functools.wraps', 'decorators'],
+          example: 'for i, (k, v) in enumerate(zip(keys, vals, strict=True), start=1):\n    print(i, k, v)',
+          traps: 'Forgetting `@wraps(fn)` in a decorator overwrites `__name__` and `__doc__` with `"wrapper"`, breaking debugging and docs.',
+          py315: 'Always pass `strict=True` to `zip()` when input iterables are expected to have equal length.'
+        },
+        stages: [
+          mkStage('Strict Zip & 1-Based Enumerate',
+            'Write `pair_ranked(names, scores)` using `enumerate(zip(names, scores, strict=True), start=1)` to return a list of `(rank, name, score)` tuples.',
+            'pair_ranked(["A","B"], [90, 80]) -> [(1,"A",90), (2,"B",80)]',
+            'Pass `strict=True` to `zip()` and `start=1` to `enumerate()`.',
+            'def pair_ranked(names, scores):\n    pass\n',
+            ['Use `zip(names, scores, strict=True)`.', 'Wrap with `enumerate(..., start=1)`.', 'Return `[(rank, n, s) for rank, (n, s) in enumerate(zip(names, scores, strict=True), start=1)]`.'],
+            [/zip\s*\(\s*names\s*,\s*scores\s*,\s*strict\s*=\s*True\s*\)/, /enumerate\s*\(.*start\s*=\s*1\s*\)/]
+          ),
+          mkStage('Bug Hunt: Missing @wraps in Decorator',
+            'Fix the metadata bug! Without `@wraps(fn)`, `greet.__name__` becomes `"wrapper"` instead of `"greet"`.',
+            'Preserves original function __name__ and __doc__.',
+            'Import `wraps` from `functools` and apply `@wraps(fn)` to `wrapper`.',
+            'def log_call(fn):\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs)\n    return wrapper\n',
+            ['Import `from functools import wraps`.', 'Add `@wraps(fn)` directly above `def wrapper(*args, **kwargs):`.', 'Always use `@wraps` in production decorators!'],
+            [/from\s+functools\s+import\s+wraps/, /@wraps\s*\(\s*fn\s*\)/]
+          ),
+          mkStage('Production: Retry Decorator Factory',
+            'Import `wraps` from `functools`. Write a decorator `retry(times=3)` that retries `fn(*args, **kwargs)` up to `times` on `Exception`, re-raising the last error if all attempts fail.',
+            'Retries flaky network/API functions automatically.',
+            'Needs 3 nested levels: `retry(times)` -> `decorator(fn)` -> `wrapper(*args, **kwargs)`.',
+            'from functools import wraps\n\ndef retry(times=3):\n    # Build parameterized retry decorator\n    pass\n',
+            ['Define `def decorator(fn):`, then `@wraps(fn) def wrapper(*args, **kwargs):`.', 'Loop `for attempt in range(times):` with `try: return fn(*args, **kwargs)` and `except Exception:`.', 'If `attempt == times - 1: raise`.'],
+            [/@wraps\s*\(\s*fn\s*\)/, /for\s+\w+\s+in\s+range\s*\(\s*times\s*\)\s*:/, /except\s+Exception/, /\braise\b/]
+          ),
+          mkStage('Boss Capstone: Timing & Audit Decorator',
+            'Import `time` and `wraps` from `functools`. Write `@timed` decorator that measures `time.perf_counter()` around `fn(*args, **kwargs)` and returns `(result, elapsed_seconds)`.',
+            'Returns (result, elapsed) while preserving fn.__name__.',
+            'Use `time.perf_counter()` (not `time.time()`) and `@wraps(fn)`.',
+            'import time\nfrom functools import wraps\n\ndef timed(fn):\n    pass\n',
+            ['Use `@wraps(fn)` on `def wrapper(*args, **kwargs):`.', 'Record `t0 = time.perf_counter()`, run `res = fn(*args, **kwargs)`, compute `time.perf_counter() - t0`.', 'Return `(res, time.perf_counter() - t0)`.'],
+            [/@wraps\s*\(\s*fn\s*\)/, /time\.perf_counter\s*\(\s*\)/, /return\s+\(/]
+          )
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & PERSISTENCE (localStorage)
+    // =========================================================================
+    const KEYS = {
+      DONE: 'pymentor_m_done',
+      MISTAKES: 'pymentor_m_mistakes',
+      STREAK: 'pymentor_m_streak',
+      API_KEY: 'pymentor_m_apikey',
+      MODEL: 'pymentor_m_model',
+      STRICT: 'pymentor_m_strict',
+      OFFLINE: 'pymentor_m_offline',
+      POS: 'pymentor_m_pos'
+    };
+
+    let state = {
+      modIdx: 0,
+      stageIdx: 0,
+      done: JSON.parse(localStorage.getItem(KEYS.DONE) || '[]'), // ["A-0", "A-1", ...]
+      mistakes: JSON.parse(localStorage.getItem(KEYS.MISTAKES) || '{}'), // { "A-1": { count, lastErr } }
+      streak: parseInt(localStorage.getItem(KEYS.STREAK) || '0', 10),
+      apiKey: localStorage.getItem(KEYS.API_KEY) || '',
+      model: localStorage.getItem(KEYS.MODEL) || 'gemini-3-flash-preview',
+      strict: localStorage.getItem(KEYS.STRICT) !== 'false',
+      offline: localStorage.getItem(KEYS.OFFLINE) === 'true',
+      attempts: 0,
+      hintLevel: 0
+    };
+
+    try {
+      const savedPos = JSON.parse(localStorage.getItem(KEYS.POS) || '{}');
+      if (typeof savedPos.m === 'number' && savedPos.m >= 0 && savedPos.m < 26) state.modIdx = savedPos.m;
+      if (typeof savedPos.s === 'number' && savedPos.s >= 0 && savedPos.s < 4) state.stageIdx = savedPos.s;
+    } catch {}
+
+    // =========================================================================
+    // 4. DOM REFERENCES
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      rankBadge: $('rankBadge'), mobileRank: $('mobileRank'),
+      progressBar: $('progressBar'), progressText: $('progressText'),
+      mobileProgressBar: $('mobileProgressBar'), mobileProgressText: $('mobileProgressText'),
+      streakCount: $('streakCount'),
+      sidebar: $('sidebar'), sidebarBackdrop: $('sidebarBackdrop'),
+      sidebarSearch: $('sidebarSearch'), curriculumList: $('curriculumList'),
+      activeLetterBadge: $('activeLetterBadge'), activeModuleTitle: $('activeModuleTitle'),
+      difficultyBadge: $('difficultyBadge'), attemptBadge: $('attemptBadge'),
+      stagePills: $('stagePills'),
+      challengeTitle: $('challengeTitle'), challengePrompt: $('challengePrompt'),
+      challengeIO: $('challengeIO'), challengeEdge: $('challengeEdge'),
+      progressiveHintBtn: $('progressiveHintBtn'), hintDisplayBox: $('hintDisplayBox'),
+      editorFileName: $('editorFileName'), lineNumbers: $('lineNumbers'), codeEditor: $('codeEditor'),
+      submitAnswerBtn: $('submitAnswerBtn'), submitBtnLabel: $('submitBtnLabel'),
+      quickCheckBtn: $('quickCheckBtn'), askHintActionBtn: $('askHintActionBtn'),
+      resetCodeBtn: $('resetCodeBtn'), clearCodeBtn: $('clearCodeBtn'),
+      nextStageBtn: $('nextStageBtn'), nextStageLabel: $('nextStageLabel'),
+      feedbackPanel: $('feedbackPanel'), feedbackBadge: $('feedbackBadge'),
+      feedbackScore: $('feedbackScore'), feedbackMeta: $('feedbackMeta'),
+      feedbackVerdict: $('feedbackVerdict'), whatIsWrongWrap: $('whatIsWrongWrap'),
+      whatIsWrongList: $('whatIsWrongList'), feedbackTipWrap: $('feedbackTipWrap'),
+      feedbackFooter: $('feedbackFooter'),
+      tabDocsBtn: $('tabDocsBtn'), tabMistakesBtn: $('tabMistakesBtn'),
+      mistakeCountBadge: $('mistakeCountBadge'), docsSearchWrap: $('docsSearchWrap'),
+      docsSearchInput: $('docsSearchInput'), tabDocsPanel: $('tabDocsPanel'), tabMistakesPanel: $('tabMistakesPanel'),
+      settingsModal: $('settingsModal'), apiKeyInput: $('apiKeyInput'), modelSelect: $('modelSelect'),
+      strictToggle: $('strictToggle'), offlineToggle: $('offlineToggle'),
+      resetConfirmBox: $('resetConfirmBox'),
+      deployModal: $('deployModal'), toast: $('toast')
+    };
+
+    const challengeId = (m = state.modIdx, s = state.stageIdx) => `${CURRICULUM[m].letter}-${s}`;
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.toast.classList.add('hidden'), 2600);
+    }
+
+    function getRank(doneCount) {
+      if (doneCount >= 95) return 'Python Master';
+      if (doneCount >= 70) return 'Architect';
+      if (doneCount >= 40) return 'Developer';
+      if (doneCount >= 15) return 'Apprentice';
+      return 'Novice';
+    }
+
+    function updateMasteryHeader() {
+      const total = CURRICULUM.length * 4; // 104
+      const count = state.done.length;
+      const pct = Math.round((count / total) * 100);
+      const rank = getRank(count);
+
+      el.rankBadge.textContent = rank;
+      el.mobileRank.textContent = rank;
+      el.progressText.textContent = `${count}/${total} (${pct}%)`;
+      el.progressBar.style.width = `${pct}%`;
+      el.mobileProgressText.textContent = `${count}/${total} (${pct}%)`;
+      el.mobileProgressBar.style.width = `${pct}%`;
+      el.streakCount.textContent = state.streak;
+      el.mistakeCountBadge.textContent = Object.keys(state.mistakes).length;
+    }
+
+    // =========================================================================
+    // 5. SIDEBAR & STAGE RENDERING
+    // =========================================================================
+    function renderSidebar(filter = '') {
+      const q = filter.trim().toLowerCase();
+      el.curriculumList.innerHTML = '';
+      CURRICULUM.forEach((mod, mIdx) => {
+        if (q && !mod.letter.toLowerCase().includes(q) && !mod.title.toLowerCase().includes(q)) return;
+        const isActive = mIdx === state.modIdx;
+        const btn = document.createElement('button');
+        btn.className = `w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition border ${
+          isActive
+            ? 'bg-indigo-500/15 border-indigo-500/40 text-white'
+            : 'bg-transparent border-transparent text-slate-300 hover:bg-navy-850 hover:text-white'
+        }`;
+
+        const dotsHtml = [0, 1, 2, 3].map(sIdx => {
+          const passed = state.done.includes(`${mod.letter}-${sIdx}`);
+          return `<span class="w-2 h-2 rounded-full ${passed ? 'bg-emerald-400 shadow-xs shadow-emerald-400/60' : 'bg-navy-800 border border-slate-700'}"></span>`;
+        }).join('');
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg font-mono font-bold text-xs flex items-center justify-center shrink-0 ${
+            isActive ? 'gradient-btn text-white' : 'bg-navy-850 text-slate-400 border border-navy-800'
+          }">${mod.letter}</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-medium truncate">${mod.title}</div>
+            <div class="flex items-center gap-1 mt-1">${dotsHtml}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          loadChallenge(mIdx, 0);
+          closeMobileSidebar();
+        });
+        el.curriculumList.appendChild(btn);
+      });
+    }
+
+    function renderStagePills() {
+      const mod = CURRICULUM[state.modIdx];
+      el.stagePills.innerHTML = '';
+      STAGE_META.forEach((meta, sIdx) => {
+        const passed = state.done.includes(`${mod.letter}-${sIdx}`);
+        const active = sIdx === state.stageIdx;
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center justify-between gap-1.5 ${
+          active
+            ? 'bg-indigo-500/20 border-indigo-400/60 text-white shadow-sm'
+            : passed
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/15'
+              : 'bg-navy-850 border-navy-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+        }`;
+        btn.innerHTML = `
+          <span class="truncate">${meta.short}</span>
+          ${passed ? '<span class="text-emerald-400">✓</span>' : ''}
+        `;
+        btn.addEventListener('click', () => loadChallenge(state.modIdx, sIdx));
+        el.stagePills.appendChild(btn);
+      });
+    }
+
+    function updateLineNumbers() {
+      const lines = el.codeEditor.value.split('\n').length;
+      el.lineNumbers.innerHTML = Array.from({ length: Math.max(lines, 9) }, (_, i) => i + 1).join('<br>');
+    }
+
+    function loadChallenge(mIdx, sIdx) {
+      state.modIdx = mIdx;
+      state.stageIdx = sIdx;
+      state.attempts = 0;
+      state.hintLevel = 0;
+      localStorage.setItem(KEYS.POS, JSON.stringify({ m: mIdx, s: sIdx }));
+
+      const mod = CURRICULUM[mIdx];
+      const stg = mod.stages[sIdx];
+      const meta = STAGE_META[sIdx];
+
+      el.activeLetterBadge.textContent = mod.letter;
+      el.activeModuleTitle.textContent = mod.title;
+      el.difficultyBadge.textContent = meta.label;
+      el.attemptBadge.textContent = 'Attempts: 0';
+      el.challengeTitle.textContent = `${mod.letter}${sIdx + 1} — ${stg.title}`;
+      el.challengePrompt.textContent = stg.prompt;
+      el.challengeIO.textContent = stg.io;
+      el.challengeEdge.textContent = stg.edge;
+      el.progressiveHintBtn.textContent = 'Hint (0/3)';
+      el.hintDisplayBox.classList.add('hidden');
+
+      el.editorFileName.textContent = `mastery_${mod.letter.toLowerCase()}_s${sIdx + 1}.py`;
+      el.codeEditor.value = stg.starter;
+      updateLineNumbers();
+
+      el.feedbackPanel.classList.add('hidden');
+      el.nextStageLabel.textContent = sIdx < 3 ? 'Next Stage' : (mIdx < 25 ? `Next Letter (${CURRICULUM[mIdx + 1].letter})` : 'Completed A–Z!');
+
+      renderStagePills();
+      renderSidebar(el.sidebarSearch.value);
+      renderDocsTab(el.docsSearchInput.value);
+    }
+
+    // =========================================================================
+    // 6. SMART OFFLINE / LOCAL VALIDATOR ENGINE (104 CHALLENGES)
+    // =========================================================================
+    function runLocalValidator(code, mod, stg) {
+      const errors = [];
+      const trimmed = code.trim();
+
+      if (!trimmed || trimmed === stg.starter.trim()) {
+        return {
+          passed: false,
+          score: 0,
+          verdict: 'No changes detected yet. Write or fix the Python code in the editor above before submitting.',
+          what_is_wrong: ['Your editor is empty or unchanged from the starter template.'],
+          hint: stg.hints[0],
+          pro_tip: ''
+        };
+      }
+
+      // 1. Basic Python syntax & balance checks
+      const pairs = [['(', ')'], ['[', ']'], ['{', '}']];
+      for (const [open, close] of pairs) {
+        const oCount = (code.match(new RegExp('\\' + open, 'g')) || []).length;
+        const cCount = (code.match(new RegExp('\\' + close, 'g')) || []).length;
+        if (oCount !== cCount) {
+          errors.push(`Unbalanced brackets: found ${oCount} "${open}" and ${cCount} "${close}".`);
+        }
+      }
+
+      // Check missing colons on def/class/if/elif/else/for/while/try/except/finally/with/match/case
+      const lines = code.split('\n');
+      lines.forEach((ln, idx) => {
+        const t = ln.trim();
+        if (/^(def|class|if|elif|else|for|while|try|except|finally|with|match|case)\b/.test(t) && !t.startsWith('#') && !t.includes(':') && !t.endsWith('\\')) {
+          errors.push(`Line ${idx + 1}: Missing colon ":" at the end of "${t}".`);
+        }
+      });
+
+      // Check leftover `pass` when function body wasn't implemented
+      if (/^\s+pass\s*$/m.test(code) && !/class\s+\w+\(Exception\)/.test(code)) {
+        errors.push('Remove the placeholder `pass` statement and implement the required logic.');
+      }
+
+      // 2. Check forbidden anti-patterns (especially for Bug Hunts)
+      for (const badRx of (stg.mustNotMatch || [])) {
+        if (badRx.test(code)) {
+          errors.push('Your code still contains the buggy or non-Pythonic anti-pattern that needs to be fixed.');
+          break;
+        }
+      }
+
+      // 3. Check required constructs
+      let matched = 0;
+      const totalReqs = stg.mustMatch.length;
+      for (const reqRx of stg.mustMatch) {
+        if (reqRx.test(code)) matched++;
+      }
+
+      if (matched < totalReqs) {
+        errors.push(`Missing ${totalReqs - matched} of ${totalReqs} required Python constructs/edge-case checks for this stage.`);
+      }
+
+      if (errors.length === 0) {
+        return {
+          passed: true,
+          score: 100,
+          verdict: `Clean, accurate Python solution for ${mod.letter}${state.stageIdx + 1}: ${stg.title}!`,
+          what_is_wrong: [],
+          hint: '',
+          pro_tip: mod.docs.py315
+        };
+      }
+
+      const score = Math.max(15, Math.round((matched / Math.max(1, totalReqs)) * 75));
+      return {
+        passed: false,
+        score,
+        verdict: 'Not quite mastered yet — review the diagnostics below, clean up your code in the editor, and resubmit.',
+        what_is_wrong: errors,
+        hint: stg.hints[Math.min(state.attempts - 1, 2)] || stg.hints[0],
+        pro_tip: `See A–Z Docs for "${mod.letter} — ${mod.title}" (Common Traps: ${mod.docs.traps})`
+      };
+    }
+
+    // =========================================================================
+    // 7. GEMINI AI TEACHER GRADING (STRUCTURED JSON + BACKOFF)
+    // =========================================================================
+    async function gradeWithGemini(code, mod, stg) {
+      if (state.offline) throw new Error('OFFLINE');
+      const apiKey = state.apiKey.trim() || '';
+      const model = state.model || 'gemini-3-flash-preview';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are PyMentor, a STRICT Python-only Mastery Teacher (Python 3.15).
+RULES:
+1. NEVER answer non-Python topics.
+2. Evaluate the student's code strictly for correctness, edge cases, and Pythonic quality${state.strict ? ' (ULTRA-STRICT MODE: reject sloppy or non-Pythonic workarounds)' : ''}.
+3. If the code is WRONG or INCOMPLETE:
+   - NEVER provide the full corrected solution code!
+   - List the exact bugs, missing edge cases, or syntax/logic flaws in "what_is_wrong".
+   - Give a targeted nudge in "hint" so the student can clean up their own code and resubmit.
+4. Return ONLY valid JSON matching the schema.`;
+
+      const userPrompt = `Module: ${mod.letter} — ${mod.title}
+Stage: ${STAGE_META[state.stageIdx].label} (${stg.title})
+Challenge: ${stg.prompt}
+Exact I/O: ${stg.io}
+Edge Cases: ${stg.edge}
+Student Attempt #${state.attempts}:
+\`\`\`python
+${code}
+\`\`\``;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              passed: { type: 'BOOLEAN' },
+              score: { type: 'INTEGER' },
+              verdict: { type: 'STRING' },
+              what_is_wrong: { type: 'ARRAY', items: { type: 'STRING' } },
+              hint: { type: 'STRING' },
+              pro_tip: { type: 'STRING' }
+            },
+            required: ['passed', 'score', 'verdict', 'what_is_wrong', 'hint', 'pro_tip']
+          }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            if (res.status === 429 && i < delays.length) {
+              await new Promise(r => setTimeout(r, delays[i]));
+              continue;
+            }
+            throw new Error(`HTTP_${res.status}`);
+          }
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!txt) throw new Error('EMPTY');
+          return JSON.parse(txt);
+        } catch (e) {
+          if (i < delays.length && !String(e.message).startsWith('HTTP_40')) {
+            await new Promise(r => setTimeout(r, delays[i]));
+            continue;
+          }
+          throw e;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. DISPLAY FEEDBACK & RECORD MASTERY / MISTAKE LOG
+    // =========================================================================
+    function renderFeedback(result, sourceLabel) {
+      const mod = CURRICULUM[state.modIdx];
+      el.feedbackPanel.classList.remove(
+        'hidden',
+        'bg-emerald-500/10', 'border-emerald-500/35', 'text-emerald-100',
+        'bg-amber-500/10', 'border-amber-500/35', 'text-amber-100'
+      );
+
+      if (result.passed) {
+        el.feedbackPanel.classList.add('bg-emerald-500/10', 'border-emerald-500/35', 'text-emerald-100');
+        el.feedbackBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        el.feedbackBadge.textContent = 'MASTERED!';
+        el.whatIsWrongWrap.classList.add('hidden');
+        el.feedbackTipWrap.innerHTML = `<strong class="text-cyan-300">Pro / Pythonic Tip:</strong> ${result.pro_tip || mod.docs.py315}`;
+        el.feedbackFooter.innerHTML = `<span class="text-emerald-300 font-medium">Stage saved to your mastery profile!</span><span class="text-slate-400">Click "Next Stage" to level up.</span>`;
+      } else {
+        el.feedbackPanel.classList.add('bg-amber-500/10', 'border-amber-500/35', 'text-amber-100');
+        el.feedbackBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        el.feedbackBadge.textContent = 'NEEDS CLEANUP — TRY AGAIN';
+
+        if (result.what_is_wrong && result.what_is_wrong.length) {
+          el.whatIsWrongWrap.classList.remove('hidden');
+          el.whatIsWrongList.innerHTML = result.what_is_wrong.map(item => `<li>${item}</li>`).join('');
+        } else {
+          el.whatIsWrongWrap.classList.add('hidden');
+        }
+        el.feedbackTipWrap.innerHTML = `<strong class="text-amber-300">Teacher Nudge:</strong> ${result.hint || 'Check the A–Z Docs below and refine your logic.'}`;
+        el.feedbackFooter.innerHTML = `<span class="text-amber-200 font-semibold">Clean Up &amp; Resubmit — your code is kept intact in the editor above.</span><span class="text-slate-400">Attempt #${state.attempts}</span>`;
+      }
+
+      el.feedbackScore.textContent = `Score: ${result.score}/100`;
+      el.feedbackMeta.textContent = sourceLabel;
+      el.feedbackVerdict.textContent = result.verdict;
+    }
+
+    async function handleSubmit(forceLocal = false) {
+      const mod = CURRICULUM[state.modIdx];
+      const stg = mod.stages[state.stageIdx];
+      const code = el.codeEditor.value;
+
+      state.attempts += 1;
+      el.attemptBadge.textContent = `Attempts: ${state.attempts}`;
+      el.submitAnswerBtn.disabled = true;
+      el.submitBtnLabel.textContent = forceLocal ? 'Checking...' : 'AI Teacher Reviewing...';
+
+      let result;
+      let sourceLabel = 'AI Mastery Teacher';
+      try {
+        if (forceLocal) throw new Error('LOCAL');
+        result = await gradeWithGemini(code, mod, stg);
+      } catch {
+        result = runLocalValidator(code, mod, stg);
+        sourceLabel = forceLocal ? 'Quick Local Check' : 'Smart Local Validator';
+      } finally {
+        el.submitAnswerBtn.disabled = false;
+        el.submitBtnLabel.textContent = 'Submit Answer to Teacher';
+      }
+
+      const id = challengeId();
+      if (result.passed) {
+        if (!state.done.includes(id)) {
+          state.done.push(id);
+          localStorage.setItem(KEYS.DONE, JSON.stringify(state.done));
+        }
+        state.streak += 1;
+        localStorage.setItem(KEYS.STREAK, String(state.streak));
+        if (state.attempts === 1 && state.mistakes[id]) {
+          delete state.mistakes[id];
+          localStorage.setItem(KEYS.MISTAKES, JSON.stringify(state.mistakes));
+        }
+      } else {
+        state.streak = 0;
+        localStorage.setItem(KEYS.STREAK, '0');
+        state.mistakes[id] = {
+          modIdx: state.modIdx,
+          stageIdx: state.stageIdx,
+          title: `${mod.letter}${state.stageIdx + 1} — ${stg.title}`,
+          count: (state.mistakes[id]?.count || 0) + 1,
+          lastErr: (result.what_is_wrong && result.what_is_wrong[0]) || result.verdict
+        };
+        localStorage.setItem(KEYS.MISTAKES, JSON.stringify(state.mistakes));
+      }
+
+      renderFeedback(result, sourceLabel);
+      updateMasteryHeader();
+      renderStagePills();
+      renderSidebar(el.sidebarSearch.value);
+      renderMistakesTab();
+    }
+
+    // =========================================================================
+    // 9. BOTTOM TABS: COMPLETE A-Z PYTHON 3.15 DOCS & MISTAKE LOG
+    // =========================================================================
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard!'); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    function renderDocsTab(query = '') {
+      const q = query.trim().toLowerCase();
+      const items = q
+        ? CURRICULUM.filter(m =>
+            m.letter.toLowerCase().includes(q) ||
+            m.title.toLowerCase().includes(q) ||
+            m.docs.concept.toLowerCase().includes(q) ||
+            m.docs.syntax.toLowerCase().includes(q) ||
+            m.docs.methods.join(' ').toLowerCase().includes(q)
+          )
+        : [CURRICULUM[state.modIdx]];
+
+      if (!items.length) {
+        el.tabDocsPanel.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">No Python 3.15 documentation matched "${query}".</div>`;
+        return;
+      }
+
+      el.tabDocsPanel.innerHTML = items.map(m => `
+        <article class="bg-navy-850 border border-navy-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg gradient-btn text-white font-mono font-bold text-xs flex items-center justify-center">${m.letter}</span>
+              <h3 class="font-bold text-white text-sm sm:text-base">${m.title}</h3>
+            </div>
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">Python 3.15</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${m.docs.concept}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 mb-1">Official Syntax</div>
+              <pre class="bg-navy-950 border border-navy-800 rounded-xl p-3 font-mono text-xs text-slate-200 overflow-x-auto">${m.docs.syntax}</pre>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Copyable Example</span>
+                <button data-copy-letter="${m.letter}" class="text-[11px] text-slate-400 hover:text-white transition">Copy</button>
+              </div>
+              <pre class="bg-navy-950 border border-navy-800 rounded-xl p-3 font-mono text-xs text-emerald-300 overflow-x-auto">${m.docs.example}</pre>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${m.docs.methods.map(fn => `<code class="px-2 py-0.5 rounded-md bg-navy-950 border border-navy-800 text-[11px] font-mono text-indigo-300">${fn}</code>`).join('')}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 text-amber-200/90">
+              <strong class="text-amber-300">Common Trap:</strong> ${m.docs.traps}
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-indigo-200/90">
+              <strong class="text-indigo-300">Python 3.15 Best Practice:</strong> ${m.docs.py315}
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      el.tabDocsPanel.querySelectorAll('[data-copy-letter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = CURRICULUM.find(x => x.letter === btn.dataset.copyLetter);
+          if (found) copyText(found.docs.example);
+        });
+      });
+    }
+
+    function renderMistakesTab() {
+      const entries = Object.entries(state.mistakes);
+      if (!entries.length) {
+        el.tabMistakesPanel.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">No weak spots recorded yet! Mistakes you make will appear here so you can re-drill them until 1st-try mastery.</div>`;
+        return;
+      }
+
+      el.tabMistakesPanel.innerHTML = entries.map(([id, info]) => `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-navy-850 border border-rose-500/25">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-white">${info.title}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/15 text-rose-300">${info.count} mistake(s)</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1 truncate">${info.lastErr}</p>
+          </div>
+          <button data-jump-m="${info.modIdx}" data-jump-s="${info.stageIdx}" class="px-3 py-1.5 rounded-lg gradient-btn text-white text-xs font-semibold shrink-0">
+            Re-Drill Now
+          </button>
+        </div>
+      `).join('');
+
+      el.tabMistakesPanel.querySelectorAll('[data-jump-m]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          loadChallenge(parseInt(btn.dataset.jumpM, 10), parseInt(btn.dataset.jumpS, 10));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS & EDITOR SHORTCUTS
+    // =========================================================================
+    function revealNextHint() {
+      const stg = CURRICULUM[state.modIdx].stages[state.stageIdx];
+      state.hintLevel = Math.min(state.hintLevel + 1, stg.hints.length);
+      el.progressiveHintBtn.textContent = `Hint (${state.hintLevel}/3)`;
+      el.hintDisplayBox.classList.remove('hidden');
+      el.hintDisplayBox.innerHTML = `<strong class="text-amber-300">Hint ${state.hintLevel}/3:</strong> ${stg.hints[state.hintLevel - 1]}`;
+    }
+
+    el.codeEditor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = el.codeEditor.selectionStart;
+        const end = el.codeEditor.selectionEnd;
+        const val = el.codeEditor.value;
+        if (e.shiftKey) {
+          const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+          if (val.substring(lineStart, lineStart + 4) === '    ') {
+            el.codeEditor.value = val.substring(0, lineStart) + val.substring(lineStart + 4);
+            el.codeEditor.selectionStart = el.codeEditor.selectionEnd = Math.max(lineStart, start - 4);
+          }
+        } else {
+          el.codeEditor.value = val.substring(0, start) + '    ' + val.substring(end);
+          el.codeEditor.selectionStart = el.codeEditor.selectionEnd = start + 4;
+        }
+        updateLineNumbers();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleSubmit(false);
+      }
+    });
+    el.codeEditor.addEventListener('input', updateLineNumbers);
+
+    el.submitAnswerBtn.addEventListener('click', () => handleSubmit(false));
+    el.quickCheckBtn.addEventListener('click', () => handleSubmit(true));
+    el.progressiveHintBtn.addEventListener('click', revealNextHint);
+    el.askHintActionBtn.addEventListener('click', revealNextHint);
+
+    el.resetCodeBtn.addEventListener('click', () => {
+      el.codeEditor.value = CURRICULUM[state.modIdx].stages[state.stageIdx].starter;
+      updateLineNumbers();
+      showToast('Code reset to starter template.');
+    });
+    el.clearCodeBtn.addEventListener('click', () => {
+      el.codeEditor.value = '';
+      updateLineNumbers();
+    });
+
+    el.nextStageBtn.addEventListener('click', () => {
+      if (state.stageIdx < 3) loadChallenge(state.modIdx, state.stageIdx + 1);
+      else if (state.modIdx < 25) loadChallenge(state.modIdx + 1, 0);
+      else showToast('You reached the end of A–Z! Review your Mistake Log for 100% mastery.');
+    });
+
+    el.sidebarSearch.addEventListener('input', (e) => renderSidebar(e.target.value));
+    el.docsSearchInput.addEventListener('input', (e) => renderDocsTab(e.target.value));
+
+    // Tabs
+    el.tabDocsBtn.addEventListener('click', () => {
+      el.tabDocsBtn.classList.add('border-cyan-400', 'text-cyan-300');
+      el.tabDocsBtn.classList.remove('border-transparent', 'text-slate-400');
+      el.tabMistakesBtn.classList.remove('border-cyan-400', 'text-cyan-300');
+      el.tabMistakesBtn.classList.add('border-transparent', 'text-slate-400');
+      el.tabDocsPanel.classList.remove('hidden');
+      el.tabMistakesPanel.classList.add('hidden');
+      el.docsSearchWrap.classList.remove('hidden');
+    });
+    el.tabMistakesBtn.addEventListener('click', () => {
+      el.tabMistakesBtn.classList.add('border-cyan-400', 'text-cyan-300');
+      el.tabMistakesBtn.classList.remove('border-transparent', 'text-slate-400');
+      el.tabDocsBtn.classList.remove('border-cyan-400', 'text-cyan-300');
+      el.tabDocsBtn.classList.add('border-transparent', 'text-slate-400');
+      el.tabMistakesPanel.classList.remove('hidden');
+      el.tabDocsPanel.classList.add('hidden');
+      el.docsSearchWrap.classList.add('hidden');
+      renderMistakesTab();
+    });
+
+    // Mobile Sidebar
+    function closeMobileSidebar() {
+      el.sidebar.classList.add('-translate-x-full');
+      el.sidebarBackdrop.classList.add('hidden');
+    }
+    $('mobileMenuBtn').addEventListener('click', () => {
+      el.sidebar.classList.remove('-translate-x-full');
+      el.sidebarBackdrop.classList.remove('hidden');
+    });
+    $('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    el.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    // Settings Modal
+    $('openSettingsBtn').addEventListener('click', () => {
+      el.apiKeyInput.value = state.apiKey;
+      el.modelSelect.value = state.model;
+      el.strictToggle.checked = state.strict;
+      el.offlineToggle.checked = state.offline;
+      el.resetConfirmBox.classList.add('hidden');
+      el.settingsModal.classList.remove('hidden');
+      el.settingsModal.classList.add('flex');
+    });
+    const closeSettings = () => { el.settingsModal.classList.add('hidden'); el.settingsModal.classList.remove('flex'); };
+    $('closeSettingsBtn').addEventListener('click', closeSettings);
+    $('saveSettingsBtn').addEventListener('click', () => {
+      state.apiKey = el.apiKeyInput.value.trim();
+      state.model = el.modelSelect.value;
+      state.strict = el.strictToggle.checked;
+      state.offline = el.offlineToggle.checked;
+      localStorage.setItem(KEYS.API_KEY, state.apiKey);
+      localStorage.setItem(KEYS.MODEL, state.model);
+      localStorage.setItem(KEYS.STRICT, String(state.strict));
+      localStorage.setItem(KEYS.OFFLINE, String(state.offline));
+      closeSettings();
+      showToast('AI Teacher settings saved!');
+    });
+    $('resetProgressBtn').addEventListener('click', () => el.resetConfirmBox.classList.remove('hidden'));
+    $('confirmResetNo').addEventListener('click', () => el.resetConfirmBox.classList.add('hidden'));
+    $('confirmResetYes').addEventListener('click', () => {
+      state.done = [];
+      state.mistakes = {};
+      state.streak = 0;
+      localStorage.setItem(KEYS.DONE, '[]');
+      localStorage.setItem(KEYS.MISTAKES, '{}');
+      localStorage.setItem(KEYS.STREAK, '0');
+      updateMasteryHeader();
+      renderStagePills();
+      renderSidebar(el.sidebarSearch.value);
+      renderMistakesTab();
+      el.resetConfirmBox.classList.add('hidden');
+      showToast('All mastery progress cleared.');
+    });
+
+    // GitHub Deploy Modal
+    const closeDeploy = () => { el.deployModal.classList.add('hidden'); el.deployModal.classList.remove('flex'); };
+    $('openDeployBtn').addEventListener('click', () => { el.deployModal.classList.remove('hidden'); el.deployModal.classList.add('flex'); });
+    $('closeDeployBtn').addEventListener('click', closeDeploy);
+    $('closeDeployOkBtn').addEventListener('click', closeDeploy);
+
+    // =========================================================================
+    // 11. BOOTSTRAP
+    // =========================================================================
+    updateMasteryHeader();
+    loadChallenge(state.modIdx, state.stageIdx);
+    renderMistakesTab();
+  </script>
+</body>
+</html>
